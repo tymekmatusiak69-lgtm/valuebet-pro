@@ -1,4 +1,82 @@
-def pobierz_i_zbuduj_nba(dzis_dt):
+import math
+import requests
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+from matematyka import oblicz_ev
+
+NBA_URL = "".join(["https://", "site.api.", "espn", ".com/apis/site/v2/sports/basketball/nba"])
+STREFACZASOWA_PL = ZoneInfo("Europe/Warsaw")
+
+def _norm_cdf(x):
+    return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+
+def _pobierz_dane_nba(team_id, dt_meczu):
+    zd_dom, st_dom, zd_wyj, st_wyj, ost5 = [], [], [], [], []
+    odp, b2b = 3, False
+    try:
+        res = requests.get(f"{NBA_URL}/teams/{team_id}/schedule", timeout=6)
+        if res.status_code == 200:
+            for ev in res.json().get("events", []):
+                komp = ev.get("competitions", [{}])[0]
+                if not komp.get("status", {}).get("type", {}).get("completed", False):
+                    continue
+                dr = komp.get("competitors", [])
+                if len(dr) != 2:
+                    continue
+                moja = next((d for d in dr if str(d["team"]["id"]) == str(team_id)), None)
+                rywal = next((d for d in dr if str(d["team"]["id"]) != str(team_id)), None)
+                if moja and rywal:
+                    sc_m, sc_r = moja.get("score", 0), rywal.get("score", 0)
+                    pm = int(sc_m.get("value", 0)) if isinstance(sc_m, dict) else int(float(sc_m or 0))
+                    pr = int(sc_r.get("value", 0)) if isinstance(sc_r, dict) else int(float(sc_r or 0))
+                    dom = (moja.get("homeAway") == "home")
+                    if dom:
+                        zd_dom.append(pm); st_dom.append(pr)
+                    else:
+                        zd_wyj.append(pm); st_wyj.append(pr)
+                    lit = "W" if pm > pr else "P"
+                    ost5.append({
+                        "lit": lit, "zd": pm, "st": pr, "date": ev.get("date", ""),
+                        "opis": f"{lit} {pm}:{pr} vs {rywal['team'].get('abbreviation', 'NBA')}"
+                    })
+    except Exception:
+        pass
+
+    ost5 = ost5[-5:]
+    if ost5 and dt_meczu:
+        try:
+            last_dt = datetime.fromisoformat(ost5[-1]["date"].replace("Z", "+00:00")).astimezone(STREFACZASOWA_PL)
+            odp = max(0, int(round((dt_meczu - last_dt).total_seconds() / 86400.0)))
+            b2b = (odp <= 1)
+        except Exception:
+            pass
+
+    sr_zd5 = round(sum(x["zd"] for x in ost5) / len(ost5), 1) if ost5 else 112.0
+    sr_st5 = round(sum(x["st"] for x in ost5) / len(ost5), 1) if ost5 else 112.0
+    return {
+        "dom_zd": round(sum(zd_dom) / len(zd_dom), 1) if zd_dom else sr_zd5,
+        "dom_st": round(sum(st_dom) / len(st_dom), 1) if st_dom else sr_st5,
+        "wyj_zd": round(sum(zd_wyj) / len(zd_wyj), 1) if zd_wyj else sr_zd5,
+        "wyj_st": round(sum(st_wyj) / len(st_wyj), 1) if st_wyj else sr_st5,
+        "sr_zd5": sr_zd5, "sr_st5": sr_st5, "mecze": ost5, "odp": odp, "b2b": b2b
+    }
+
+def _pobierz_liderow_nba(team_id):
+    out = []
+    try:
+        res = requests.get(f"{NBA_URL}/teams/{team_id}", timeout=5)
+        if res.status_code == 200:
+            for blok in res.json().get("team", {}).get("leaders", [])[:3]:
+                kat = blok.get("shortDisplayName", blok.get("displayName", ""))
+                ld = blok.get("leaders", [{}])[0]
+                naz = ld.get("athlete", {}).get("displayName", "")
+                val = ld.get("displayValue", "")
+                if naz and val:
+                    out.append(f"<b>{naz}</b> ({kat}: {val})")
+    except Exception:
+        pass
+    return " | ".join(out) or "Brak danych liderow"
+    def pobierz_i_zbuduj_nba(dzis_dt):
     karty, alerty_nba, licznik = [], [], 0
     dni = [(dzis_dt + timedelta(days=i)).strftime("%Y%m%d") for i in range(3)]
     widziane = set()
