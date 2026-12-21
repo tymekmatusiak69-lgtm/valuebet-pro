@@ -1,0 +1,607 @@
+<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><title>Centrum Analiz & Valuebet PRO</title><script src='https://cdn.jsdelivr.net/npm/chart.js'></script><style>
+    body{font-family:'Segoe UI',sans-serif;background:#0b1120;color:#f8fafc;margin:0;padding:20px}
+    .layout{display:grid;grid-template-columns:1fr 370px;gap:22px;max-width:1420px;margin:0 auto;align-items:start}
+    @media(max-width:1050px){.layout{grid-template-columns:1fr}}
+    header{text-align:center;margin-bottom:20px;border-bottom:1px solid #1e293b;padding-bottom:15px}
+    header h1{margin:0;color:#10b981} header p{color:#94a3b8;font-size:13px}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+    .search-box{flex:1;min-width:220px;padding:12px 16px;font-size:15px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#fff}
+    .btn-filter{background:#334155;color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:13px}
+    .card{background:#1e293b;border-radius:12px;padding:20px;margin-bottom:22px;border:1px solid #334155}
+    .card-vb{border:2px solid #10b981}
+    .vb-banner{background:#10b981;color:#064e3b;padding:3px 10px;border-radius:6px;font-weight:800;font-size:12px;margin-left:8px}
+    .vb-tag{background:rgba(16,185,129,0.2);color:#34d399;padding:2px 6px;border-radius:4px;font-size:11px;margin-left:4px}
+    .match-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #334155;padding-bottom:12px;margin-bottom:15px;font-size:13px}
+    .league-badge{background:#059669;color:#fff;padding:3px 8px;border-radius:6px;font-weight:bold;margin-right:8px}
+    .h2h-tag{background:#334155;padding:3px 8px;border-radius:6px;margin-left:8px}
+    .verdict{background:#0284c7;padding:5px 14px;border-radius:20px}
+    .teams-row{display:flex;justify-content:space-between;align-items:center;text-align:center;margin-bottom:12px}
+    .team{width:38%} .draw-box{width:20%;background:#0f172a;padding:10px;border-radius:8px;border:1px solid #334155}
+    .draw-lbl{font-size:11px;color:#94a3b8} .draw-prob{font-size:22px;font-weight:bold;color:#cbd5e1}
+    .team-name{font-size:20px;font-weight:bold} .team-record{font-size:13px;color:#94a3b8}
+    .team-prob{font-size:28px;font-weight:800;color:#10b981;margin-top:4px}
+    .tag-warn{background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid #ef4444;padding:2px 8px;border-radius:12px;font-size:11px}
+    .tag-ok{background:rgba(16,185,129,0.15);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3);padding:2px 8px;border-radius:12px;font-size:11px}
+    .progress-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#334155;margin-bottom:15px}
+    .p-home{background:#10b981} .p-draw{background:#64748b} .p-away{background:#f59e0b}
+    .market-box,.lineup-box{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:13px}
+    .comp-tbl{width:100%;border-collapse:collapse;background:#0f172a;border-radius:8px;overflow:hidden;margin-bottom:15px;font-size:13px}
+    .comp-tbl th{background:#162032;color:#94a3b8;text-align:left;padding:8px 12px;border-bottom:1px solid #334155}
+    .comp-tbl td{padding:8px 12px;border-bottom:1px solid #1e293b}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-bottom:15px}
+    .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+    .badge{font-size:11px;padding:3px 6px;border-radius:4px;font-weight:600}
+    .badge.win{background:rgba(16,185,129,0.2);color:#34d399} .badge.draw{background:rgba(245,158,11,0.2);color:#fbbf24} .badge.loss{background:rgba(239,68,68,0.2);color:#f87171}
+    .card-footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-top:12px;border-top:1px solid #334155}
+    .add-group{display:flex;flex-wrap:wrap;gap:6px}
+    .btn-add{background:#10b981;color:#064e3b;border:none;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:bold;cursor:pointer}
+    .btn-add.sec{background:#334155;color:#f8fafc}
+    .btn-superbet{background:#dc2626;color:#fff;text-decoration:none;padding:7px 14px;border-radius:6px;font-size:13px;font-weight:bold}
+    .coupon-panel{position:sticky;top:20px;background:#1e293b;border:2px solid #0284c7;border-radius:12px;padding:18px}
+    .coupon-item{background:#0f172a;padding:10px;border-radius:8px;margin-bottom:10px;border:1px solid #334155;font-size:13px}
+    .coupon-input{width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:3px 6px;font-weight:bold}
+    </style></head><body>
+    <header><h1>Centrum Analiz Pilkarskich & Valuebet PRO</h1><p>Wygenerowano: 21.12.2026 11:18 | Mecze: 9 | Podatek PL: 12%</p></header>
+    <div class='layout'>
+        <div>
+            <div class='controls'>
+                <input type='text' id='szukaj' class='search-box' onkeyup='filtruj()' placeholder='Szukaj ligi lub druzyny...'>
+                <button id='btn-vb' class='btn-filter' onclick="ustawFiltr('vb')">Valuebety</button>
+                <button id='btn-sklad' class='btn-filter' onclick="ustawFiltr('sklad')">Potwierdzone sklady</button>
+                <button id='btn-pewniak' class='btn-filter' onclick="ustawFiltr('pewniak')">Pewniaki &gt;65%</button>
+            </div>
+            <div class='card ' data-search='turkish super lig trabzonspor kocaelispor ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>Turkish Super Lig</span><span>21.12.2026 godz. 18:00</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>1 (Trabzonspor - 52.4%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Trabzonspor</div><div class='team-record'>11-1-3 | Proba: 15 m.</div><div><span class='tag-ok'>Odpoczynek: 128 dni</span></div><div class='team-prob'>52.4%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>28.1%</div></div>
+            <div class='team'><div class='team-name'>Kocaelispor</div><div class='team-record'>8-3-4 | Proba: 15 m.</div><div><span class='tag-ok'>Odpoczynek: 127 dni</span></div><div class='team-prob'>19.5%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:52.4%;'></div><div class='p-draw' style='width:28.1%;'></div><div class='p-away' style='width:19.5%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-408612' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(408612)'><option value='52.4|Trabzonspor wygra (1)'>1 - Trabzonspor wygra (52.4%)</option><option value='28.1|Remis (X)'>X - Remis (28.1%)</option><option value='19.5|Kocaelispor wygra (2)'>2 - Kocaelispor wygra (19.5%)</option><option value='80.5|1X (Trabzonspor lub X)'>1X - Trabzonspor lub Remis (80.5%)</option><option value='47.6|X2 (Kocaelispor lub X)'>X2 - Kocaelispor lub Remis (47.6%)</option><option value='27.6|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (27.6%)</option><option value='24.7|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (24.7%)</option><option value='47.7|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (47.7%)</option><option value='80.4|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (80.4%)</option><option value='13.4|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (13.4%)</option><option value='6.2|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (6.2%)</option><option value='45.8|BTTS: TAK'>BTTS: Obie strzela TAK (45.8%)</option><option value='54.2|BTTS: NIE'>BTTS: Obie strzela NIE (54.2%)</option><option value='13.5|Dokladny wynik 1:0'>Dokladny wynik: 1:0 (13.5%)</option><option value='13.5|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (13.5%)</option><option value='10.6|Dokladny wynik 2:0'>Dokladny wynik: 2:0 (10.6%)</option><option value='10.1|Dokladny wynik 0:0'>Dokladny wynik: 0:0 (10.1%)</option><option value='9.0|Dokladny wynik 2:1'>Dokladny wynik: 2:1 (9.0%)</option><option value='20.8|Trabzonspor: dokladnie 0 goli'>Trabzonspor dokladnie 0 goli (20.8%)</option><option value='32.7|Trabzonspor: dokladnie 1 goli'>Trabzonspor dokladnie 1 goli (32.7%)</option><option value='25.6|Trabzonspor: dokladnie 2 goli'>Trabzonspor dokladnie 2 goli (25.6%)</option><option value='13.4|Trabzonspor: dokladnie 3 goli'>Trabzonspor dokladnie 3 goli (13.4%)</option><option value='5.3|Trabzonspor: dokladnie 4 goli'>Trabzonspor dokladnie 4 goli (5.3%)</option><option value='1.7|Trabzonspor: dokladnie 5 goli'>Trabzonspor dokladnie 5 goli (1.7%)</option><option value='42.7|Kocaelispor: dokladnie 0 goli'>Kocaelispor dokladnie 0 goli (42.7%)</option><option value='36.3|Kocaelispor: dokladnie 1 goli'>Kocaelispor dokladnie 1 goli (36.3%)</option><option value='15.4|Kocaelispor: dokladnie 2 goli'>Kocaelispor dokladnie 2 goli (15.4%)</option><option value='4.4|Kocaelispor: dokladnie 3 goli'>Kocaelispor dokladnie 3 goli (4.4%)</option><option value='0.9|Kocaelispor: dokladnie 4 goli'>Kocaelispor dokladnie 4 goli (0.9%)</option><option value='0.2|Kocaelispor: dokladnie 5 goli'>Kocaelispor dokladnie 5 goli (0.2%)</option><option value='38.6|Rozne przedzial 0-7'>Rozne przedzial 0-7 (38.6%)</option><option value='37.8|Rozne przedzial 8-10'>Rozne przedzial 8-10 (37.8%)</option><option value='23.6|Rozne przedzial 11+'>Rozne przedzial 11+ (23.6%)</option><option value='23.8|Kartki przedzial 0-2'>Kartki przedzial 0-2 (23.8%)</option><option value='39.1|Kartki przedzial 3-4'>Kartki przedzial 3-4 (39.1%)</option><option value='37.1|Kartki przedzial 5+'>Kartki przedzial 5+ (37.1%)</option><option value='65.7|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (65.7%)</option><option value='57.5|Trabzonspor faule: Over 10.5'>Trabzonspor faule Ov 10.5 (57.5%)</option><option value='68.3|Kocaelispor faule: Over 10.5'>Kocaelispor faule Ov 10.5 (68.3%)</option><option value='82.1|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (82.1%)</option><option value='88.8|Trabzonspor strzaly celne: Over 3.5'>Trabzonspor strzaly celne Ov 3.5 (88.8%)</option><option value='56.7|Kocaelispor strzaly celne: Over 3.5'>Kocaelispor strzaly celne Ov 3.5 (56.7%)</option><option value='86.5|Mohamed Salah: 1+ strzal celny'>Mohamed Salah: 1+ strzal celny (86.5%)</option><option value='85.3|Mohamed Salah: 2+ strzaly ogolnie'>Mohamed Salah: 2+ strzaly (85.3%)</option><option value='69.9|Ernest Muçi: 1+ strzal celny'>Ernest Muçi: 1+ strzal celny (69.9%)</option><option value='73.3|Ernest Muçi: 2+ strzaly ogolnie'>Ernest Muçi: 2+ strzaly (73.3%)</option><option value='39.3|Stefan Savic: 1+ strzal celny'>Stefan Savic: 1+ strzal celny (39.3%)</option><option value='14.5|Stefan Savic: 2+ strzaly ogolnie'>Stefan Savic: 2+ strzaly (14.5%)</option><option value='63.2|Noah Saviolo: 1+ strzal celny'>Noah Saviolo: 1+ strzal celny (63.2%)</option><option value='26.4|Noah Saviolo: 2+ strzaly ogolnie'>Noah Saviolo: 2+ strzaly (26.4%)</option><option value='56.4|Berkan Kutlu: 1+ strzal celny'>Berkan Kutlu: 1+ strzal celny (56.4%)</option><option value='54.6|Berkan Kutlu: 2+ strzaly ogolnie'>Berkan Kutlu: 2+ strzaly (54.6%)</option><option value='55.1|Daniel Agyei: 1+ strzal celny'>Daniel Agyei: 1+ strzal celny (55.1%)</option><option value='33.7|Daniel Agyei: 2+ strzaly ogolnie'>Daniel Agyei: 2+ strzaly (33.7%)</option><option value='28.1|Massadio Haidara: 1+ strzal celny'>Massadio Haidara: 1+ strzal celny (28.1%)</option><option value='20.2|Massadio Haidara: 2+ strzaly ogolnie'>Massadio Haidara: 2+ strzaly (20.2%)</option><option value='48.8|Florian Ayé: 1+ strzal celny'>Florian Ayé: 1+ strzal celny (48.8%)</option><option value='49.7|Florian Ayé: 2+ strzaly ogolnie'>Florian Ayé: 2+ strzaly (49.7%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-408612' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(408612)'></span>
+        <span id='wynik-408612' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(408612, 'Trabzonspor vs Kocaelispor')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>45.8%</b> | NIE: <b>54.2%</b></td><td>Top DW: <b>1:0</b> (13.5%) | <b>1:1</b> (13.5%) | <b>2:0</b> (10.6%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>27.6%</b> | X: <b>24.7%</b> | 2: <b>47.7%</b></td><td>H(1:0): 1: <b>80.4%</b> | X: <b>13.4%</b> | 2: <b>6.2%</b></td></tr>
+            <tr><td>Gole (0-5) Trabzonspor</td><td colspan='2' style='font-size:12px;'>0g:<b>20.8%</b> 1g:<b>32.7%</b> 2g:<b>25.6%</b> 3g:<b>13.4%</b> 4g:<b>5.3%</b> 5g:<b>1.7%</b></td></tr>
+            <tr><td>Gole (0-5) Kocaelispor</td><td colspan='2' style='font-size:12px;'>0g:<b>42.7%</b> 1g:<b>36.3%</b> 2g:<b>15.4%</b> 3g:<b>4.4%</b> 4g:<b>0.9%</b> 5g:<b>0.2%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>5.7</b> vs <b>2.8</b></td><td>0-7: <b>38.6%</b> | 8-10: <b>37.8%</b> | 11+: <b>23.6%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>2.5</b> vs <b>1.5</b></td><td>0-2: <b>23.8%</b> | 3-4: <b>39.1%</b> | 5+: <b>37.1%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>11.3</b> vs <b>12.3</b></td><td>Mecz Ov 21.5: <b>65.7%</b> | Trabzonspor Ov 10.5: <b>57.5%</b> | Kocaelispor Ov 10.5: <b>68.3%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>82.1%</b> | Trabzonspor Ov 3.5: <b>88.8%</b> | Kocaelispor Ov 3.5: <b>56.7%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Mohamed Salah</b>: 1+ celny (<b>86.5%</b>) | 2+ strzaly (<b>85.3%</b>)</div><div><b>Ernest Muçi</b>: 1+ celny (<b>69.9%</b>) | 2+ strzaly (<b>73.3%</b>)</div><div><b>Stefan Savic</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>14.5%</b>)</div><div><b>Noah Saviolo</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>26.4%</b>)</div></td><td style='font-size:12px;'><div><b>Berkan Kutlu</b>: 1+ celny (<b>56.4%</b>) | 2+ strzaly (<b>54.6%</b>)</div><div><b>Daniel Agyei</b>: 1+ celny (<b>55.1%</b>) | 2+ strzaly (<b>33.7%</b>)</div><div><b>Massadio Haidara</b>: 1+ celny (<b>28.1%</b>) | 2+ strzaly (<b>20.2%</b>)</div><div><b>Florian Ayé</b>: 1+ celny (<b>48.8%</b>) | 2+ strzaly (<b>49.7%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Trabzonspor (ost. 5):</small><div class='badges'><span class='badge loss'>P 0:1 vs KNY</span><span class='badge win'>W 5:0 vs GEN</span><span class='badge loss'>P 1:2 vs AMED</span><span class='badge win'>W 2:1 vs IBFK</span><span class='badge draw'>R 1:1 vs KAS</span></div></div><div><small>Kocaelispor (ost. 5):</small><div class='badges'><span class='badge loss'>P 0:1 vs GAL</span><span class='badge win'>W 1:0 vs SAM</span><span class='badge win'>W 2:1 vs KNY</span><span class='badge win'>W 2:0 vs AMED</span><span class='badge loss'>P 0:2 vs IBFK</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>1X (Trabzonspor lub X)</b> (80.5%) &nbsp;+&nbsp; <b>Mecz Over 1.5 Gola</b> (69.6%) &nbsp;+&nbsp; <b>Faule w meczu Over 21.5</b> (65.7%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Trabzonspor vs Kocaelispor", "typ": "1X (Trabzonspor lub X)", "kurs": 1.35, "szansa": 80.5}, {"mecz": "Trabzonspor vs Kocaelispor", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 69.6}, {"mecz": "Trabzonspor vs Kocaelispor", "typ": "Faule w meczu Over 21.5", "kurs": 1.75, "szansa": 65.7}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>69.6%</b> | Ov 2.5 G: <b>43.6%</b></span>
+            <a href='https://superbet.plTrabzonspor' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='portuguese primeira liga rio ave benfica ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>Portuguese Primeira Liga</span><span>21.12.2026 godz. 19:45</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>2 (Benfica - 59.1%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Rio Ave</div><div class='team-record'>3-3-8 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 134 dni</span></div><div class='team-prob'>17.7%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>23.2%</div></div>
+            <div class='team'><div class='team-name'>Benfica</div><div class='team-record'>12-1-1 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 134 dni</span></div><div class='team-prob'>59.1%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:17.7%;'></div><div class='p-draw' style='width:23.2%;'></div><div class='p-away' style='width:59.1%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-146235' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(146235)'><option value='17.7|Rio Ave wygra (1)'>1 - Rio Ave wygra (17.7%)</option><option value='23.2|Remis (X)'>X - Remis (23.2%)</option><option value='59.1|Benfica wygra (2)'>2 - Benfica wygra (59.1%)</option><option value='40.9|1X (Rio Ave lub X)'>1X - Rio Ave lub Remis (40.9%)</option><option value='82.3|X2 (Benfica lub X)'>X2 - Benfica lub Remis (82.3%)</option><option value='6.2|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (6.2%)</option><option value='11.7|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (11.7%)</option><option value='82.1|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (82.1%)</option><option value='41.2|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (41.2%)</option><option value='23.3|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (23.3%)</option><option value='35.5|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (35.5%)</option><option value='54.9|BTTS: TAK'>BTTS: Obie strzela TAK (54.9%)</option><option value='45.1|BTTS: NIE'>BTTS: Obie strzela NIE (45.1%)</option><option value='11.5|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (11.5%)</option><option value='9.7|Dokladny wynik 0:1'>Dokladny wynik: 0:1 (9.7%)</option><option value='9.7|Dokladny wynik 0:2'>Dokladny wynik: 0:2 (9.7%)</option><option value='9.7|Dokladny wynik 1:2'>Dokladny wynik: 1:2 (9.7%)</option><option value='6.5|Dokladny wynik 0:3'>Dokladny wynik: 0:3 (6.5%)</option><option value='36.8|Rio Ave: dokladnie 0 goli'>Rio Ave dokladnie 0 goli (36.8%)</option><option value='36.8|Rio Ave: dokladnie 1 goli'>Rio Ave dokladnie 1 goli (36.8%)</option><option value='18.4|Rio Ave: dokladnie 2 goli'>Rio Ave dokladnie 2 goli (18.4%)</option><option value='6.1|Rio Ave: dokladnie 3 goli'>Rio Ave dokladnie 3 goli (6.1%)</option><option value='1.5|Rio Ave: dokladnie 4 goli'>Rio Ave dokladnie 4 goli (1.5%)</option><option value='0.3|Rio Ave: dokladnie 5 goli'>Rio Ave dokladnie 5 goli (0.3%)</option><option value='13.5|Benfica: dokladnie 0 goli'>Benfica dokladnie 0 goli (13.5%)</option><option value='27.1|Benfica: dokladnie 1 goli'>Benfica dokladnie 1 goli (27.1%)</option><option value='27.1|Benfica: dokladnie 2 goli'>Benfica dokladnie 2 goli (27.1%)</option><option value='18.0|Benfica: dokladnie 3 goli'>Benfica dokladnie 3 goli (18.0%)</option><option value='9.0|Benfica: dokladnie 4 goli'>Benfica dokladnie 4 goli (9.0%)</option><option value='3.6|Benfica: dokladnie 5 goli'>Benfica dokladnie 5 goli (3.6%)</option><option value='13.1|Rozne przedzial 0-7'>Rozne przedzial 0-7 (13.1%)</option><option value='30.6|Rozne przedzial 8-10'>Rozne przedzial 8-10 (30.6%)</option><option value='56.3|Rozne przedzial 11+'>Rozne przedzial 11+ (56.3%)</option><option value='38.0|Kartki przedzial 0-2'>Kartki przedzial 0-2 (38.0%)</option><option value='40.1|Kartki przedzial 3-4'>Kartki przedzial 3-4 (40.1%)</option><option value='21.9|Kartki przedzial 5+'>Kartki przedzial 5+ (21.9%)</option><option value='52.8|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (52.8%)</option><option value='33.0|Rio Ave faule: Over 10.5'>Rio Ave faule Ov 10.5 (33.0%)</option><option value='72.2|Benfica faule: Over 10.5'>Benfica faule Ov 10.5 (72.2%)</option><option value='80.6|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (80.6%)</option><option value='24.2|Rio Ave strzaly celne: Over 3.5'>Rio Ave strzaly celne Ov 3.5 (24.2%)</option><option value='95.2|Benfica strzaly celne: Over 3.5'>Benfica strzaly celne Ov 3.5 (95.2%)</option><option value='48.8|Diogo Bezerra: 1+ strzal celny'>Diogo Bezerra: 1+ strzal celny (48.8%)</option><option value='38.4|Diogo Bezerra: 2+ strzaly ogolnie'>Diogo Bezerra: 2+ strzaly (38.4%)</option><option value='48.8|Jalen Blesa: 1+ strzal celny'>Jalen Blesa: 1+ strzal celny (48.8%)</option><option value='26.4|Jalen Blesa: 2+ strzaly ogolnie'>Jalen Blesa: 2+ strzaly (26.4%)</option><option value='39.3|Tamble: 1+ strzal celny'>Tamble: 1+ strzal celny (39.3%)</option><option value='35.5|Tamble: 2+ strzaly ogolnie'>Tamble: 2+ strzaly (35.5%)</option><option value='15.6|Francisco Petrasso: 1+ strzal celny'>Francisco Petrasso: 1+ strzal celny (15.6%)</option><option value='4.4|Francisco Petrasso: 2+ strzaly ogolnie'>Francisco Petrasso: 2+ strzaly (4.4%)</option><option value='86.5|Vangelis Pavlidis: 1+ strzal celny'>Vangelis Pavlidis: 1+ strzal celny (86.5%)</option><option value='88.1|Vangelis Pavlidis: 2+ strzaly ogolnie'>Vangelis Pavlidis: 2+ strzaly (88.1%)</option><option value='84.0|Gianluca Prestianni: 1+ strzal celny'>Gianluca Prestianni: 1+ strzal celny (84.0%)</option><option value='93.0|Gianluca Prestianni: 2+ strzaly ogolnie'>Gianluca Prestianni: 2+ strzaly (93.0%)</option><option value='56.4|Leandro Barreiro: 1+ strzal celny'>Leandro Barreiro: 1+ strzal celny (56.4%)</option><option value='38.4|Leandro Barreiro: 2+ strzaly ogolnie'>Leandro Barreiro: 2+ strzaly (38.4%)</option><option value='48.8|Rafa Silva: 1+ strzal celny'>Rafa Silva: 1+ strzal celny (48.8%)</option><option value='44.2|Rafa Silva: 2+ strzaly ogolnie'>Rafa Silva: 2+ strzaly (44.2%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-146235' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(146235)'></span>
+        <span id='wynik-146235' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(146235, 'Rio Ave vs Benfica')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>54.9%</b> | NIE: <b>45.1%</b></td><td>Top DW: <b>1:1</b> (11.5%) | <b>0:1</b> (9.7%) | <b>0:2</b> (9.7%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>6.2%</b> | X: <b>11.7%</b> | 2: <b>82.1%</b></td><td>H(1:0): 1: <b>41.2%</b> | X: <b>23.3%</b> | 2: <b>35.5%</b></td></tr>
+            <tr><td>Gole (0-5) Rio Ave</td><td colspan='2' style='font-size:12px;'>0g:<b>36.8%</b> 1g:<b>36.8%</b> 2g:<b>18.4%</b> 3g:<b>6.1%</b> 4g:<b>1.5%</b> 5g:<b>0.3%</b></td></tr>
+            <tr><td>Gole (0-5) Benfica</td><td colspan='2' style='font-size:12px;'>0g:<b>13.5%</b> 1g:<b>27.1%</b> 2g:<b>27.1%</b> 3g:<b>18.0%</b> 4g:<b>9.0%</b> 5g:<b>3.6%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>3.2</b> vs <b>8.0</b></td><td>0-7: <b>13.1%</b> | 8-10: <b>30.6%</b> | 11+: <b>56.3%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>1.6</b> vs <b>1.6</b></td><td>0-2: <b>38.0%</b> | 3-4: <b>40.1%</b> | 5+: <b>21.9%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>9.3</b> vs <b>12.7</b></td><td>Mecz Ov 21.5: <b>52.8%</b> | Rio Ave Ov 10.5: <b>33.0%</b> | Benfica Ov 10.5: <b>72.2%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>80.6%</b> | Rio Ave Ov 3.5: <b>24.2%</b> | Benfica Ov 3.5: <b>95.2%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Diogo Bezerra</b>: 1+ celny (<b>48.8%</b>) | 2+ strzaly (<b>38.4%</b>)</div><div><b>Jalen Blesa</b>: 1+ celny (<b>48.8%</b>) | 2+ strzaly (<b>26.4%</b>)</div><div><b>Tamble</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>35.5%</b>)</div><div><b>Francisco Petrasso</b>: 1+ celny (<b>15.6%</b>) | 2+ strzaly (<b>4.4%</b>)</div></td><td style='font-size:12px;'><div><b>Vangelis Pavlidis</b>: 1+ celny (<b>86.5%</b>) | 2+ strzaly (<b>88.1%</b>)</div><div><b>Gianluca Prestianni</b>: 1+ celny (<b>84.0%</b>) | 2+ strzaly (<b>93.0%</b>)</div><div><b>Leandro Barreiro</b>: 1+ celny (<b>56.4%</b>) | 2+ strzaly (<b>38.4%</b>)</div><div><b>Rafa Silva</b>: 1+ celny (<b>48.8%</b>) | 2+ strzaly (<b>44.2%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Rio Ave (ost. 5):</small><div class='badges'><span class='badge loss'>P 0:4 vs CDSC</span><span class='badge loss'>P 0:4 vs SCP</span><span class='badge win'>W 2:0 vs EPF</span><span class='badge loss'>P 0:2 vs FCP</span><span class='badge loss'>P 0:1 vs GVFC</span></div></div><div><small>Benfica (ost. 5):</small><div class='badges'><span class='badge win'>W 4:0 vs MFC</span><span class='badge win'>W 3:0 vs MAR</span><span class='badge win'>W 2:1 vs EPF</span><span class='badge win'>W 7:0 vs CPAC</span><span class='badge draw'>R 2:2 vs ACV</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>X2 (Benfica lub X)</b> (82.3%) &nbsp;+&nbsp; <b>Mecz Over 1.5 Gola</b> (80.1%) &nbsp;+&nbsp; <b>BTTS: Obie strzela TAK</b> (54.9%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Rio Ave vs Benfica", "typ": "X2 (Benfica lub X)", "kurs": 1.4, "szansa": 82.3}, {"mecz": "Rio Ave vs Benfica", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 80.1}, {"mecz": "Rio Ave vs Benfica", "typ": "BTTS: Obie strzela TAK", "kurs": 1.75, "szansa": 54.9}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>80.1%</b> | Ov 2.5 G: <b>57.7%</b></span>
+            <a href='https://superbet.plRio' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='english premier league chelsea aston villa ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>English Premier League</span><span>21.12.2026 godz. 21:00</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>1 (Chelsea - 43.8%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Chelsea</div><div class='team-record'>7-2-6 | Proba: 15 m.</div><div><span class='tag-ok'>Odpoczynek: 119 dni</span></div><div class='team-prob'>43.8%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>25.1%</div></div>
+            <div class='team'><div class='team-name'>Aston Villa</div><div class='team-record'>5-7-3 | Proba: 15 m.</div><div><span class='tag-ok'>Odpoczynek: 120 dni</span></div><div class='team-prob'>31.1%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:43.8%;'></div><div class='p-draw' style='width:25.1%;'></div><div class='p-away' style='width:31.1%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-575953' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(575953)'><option value='43.8|Chelsea wygra (1)'>1 - Chelsea wygra (43.8%)</option><option value='25.1|Remis (X)'>X - Remis (25.1%)</option><option value='31.1|Aston Villa wygra (2)'>2 - Aston Villa wygra (31.1%)</option><option value='68.9|1X (Chelsea lub X)'>1X - Chelsea lub Remis (68.9%)</option><option value='56.2|X2 (Aston Villa lub X)'>X2 - Aston Villa lub Remis (56.2%)</option><option value='23.3|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (23.3%)</option><option value='20.5|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (20.5%)</option><option value='56.2|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (56.2%)</option><option value='69.0|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (69.0%)</option><option value='16.9|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (16.9%)</option><option value='14.1|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (14.1%)</option><option value='63.2|BTTS: TAK'>BTTS: Obie strzela TAK (63.2%)</option><option value='36.8|BTTS: NIE'>BTTS: Obie strzela NIE (36.8%)</option><option value='12.0|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (12.0%)</option><option value='8.9|Dokladny wynik 2:1'>Dokladny wynik: 2:1 (8.9%)</option><option value='7.3|Dokladny wynik 1:2'>Dokladny wynik: 1:2 (7.3%)</option><option value='7.0|Dokladny wynik 1:0'>Dokladny wynik: 1:0 (7.0%)</option><option value='6.4|Dokladny wynik 2:2'>Dokladny wynik: 2:2 (6.4%)</option><option value='17.4|Chelsea: dokladnie 0 goli'>Chelsea dokladnie 0 goli (17.4%)</option><option value='30.4|Chelsea: dokladnie 1 goli'>Chelsea dokladnie 1 goli (30.4%)</option><option value='26.6|Chelsea: dokladnie 2 goli'>Chelsea dokladnie 2 goli (26.6%)</option><option value='15.5|Chelsea: dokladnie 3 goli'>Chelsea dokladnie 3 goli (15.5%)</option><option value='6.8|Chelsea: dokladnie 4 goli'>Chelsea dokladnie 4 goli (6.8%)</option><option value='2.4|Chelsea: dokladnie 5 goli'>Chelsea dokladnie 5 goli (2.4%)</option><option value='23.7|Aston Villa: dokladnie 0 goli'>Aston Villa dokladnie 0 goli (23.7%)</option><option value='34.1|Aston Villa: dokladnie 1 goli'>Aston Villa dokladnie 1 goli (34.1%)</option><option value='24.6|Aston Villa: dokladnie 2 goli'>Aston Villa dokladnie 2 goli (24.6%)</option><option value='11.8|Aston Villa: dokladnie 3 goli'>Aston Villa dokladnie 3 goli (11.8%)</option><option value='4.2|Aston Villa: dokladnie 4 goli'>Aston Villa dokladnie 4 goli (4.2%)</option><option value='1.2|Aston Villa: dokladnie 5 goli'>Aston Villa dokladnie 5 goli (1.2%)</option><option value='37.3|Rozne przedzial 0-7'>Rozne przedzial 0-7 (37.3%)</option><option value='37.9|Rozne przedzial 8-10'>Rozne przedzial 8-10 (37.9%)</option><option value='24.8|Rozne przedzial 11+'>Rozne przedzial 11+ (24.8%)</option><option value='28.5|Kartki przedzial 0-2'>Kartki przedzial 0-2 (28.5%)</option><option value='40.2|Kartki przedzial 3-4'>Kartki przedzial 3-4 (40.2%)</option><option value='31.3|Kartki przedzial 5+'>Kartki przedzial 5+ (31.3%)</option><option value='24.4|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (24.4%)</option><option value='21.5|Chelsea faule: Over 10.5'>Chelsea faule Ov 10.5 (21.5%)</option><option value='45.4|Aston Villa faule: Over 10.5'>Aston Villa faule Ov 10.5 (45.4%)</option><option value='61.4|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (61.4%)</option><option value='77.5|Chelsea strzaly celne: Over 3.5'>Chelsea strzaly celne Ov 3.5 (77.5%)</option><option value='39.7|Aston Villa strzaly celne: Over 3.5'>Aston Villa strzaly celne Ov 3.5 (39.7%)</option><option value='63.2|Morgan Rogers: 1+ strzal celny'>Morgan Rogers: 1+ strzal celny (63.2%)</option><option value='77.4|Morgan Rogers: 2+ strzaly ogolnie'>Morgan Rogers: 2+ strzaly (77.4%)</option><option value='69.9|João Pedro: 1+ strzal celny'>João Pedro: 1+ strzal celny (69.9%)</option><option value='73.3|João Pedro: 2+ strzaly ogolnie'>João Pedro: 2+ strzaly (73.3%)</option><option value='56.4|Cole Palmer: 1+ strzal celny'>Cole Palmer: 1+ strzal celny (56.4%)</option><option value='77.4|Cole Palmer: 2+ strzaly ogolnie'>Cole Palmer: 2+ strzaly (77.4%)</option><option value='63.2|Pedro Neto: 1+ strzal celny'>Pedro Neto: 1+ strzal celny (63.2%)</option><option value='47.5|Pedro Neto: 2+ strzaly ogolnie'>Pedro Neto: 2+ strzaly (47.5%)</option><option value='55.1|Nicolas Jackson: 1+ strzal celny'>Nicolas Jackson: 1+ strzal celny (55.1%)</option><option value='69.2|Nicolas Jackson: 2+ strzaly ogolnie'>Nicolas Jackson: 2+ strzaly (69.2%)</option><option value='77.7|Johan Manzambi: 1+ strzal celny'>Johan Manzambi: 1+ strzal celny (77.7%)</option><option value='97.3|Johan Manzambi: 2+ strzaly ogolnie'>Johan Manzambi: 2+ strzaly (97.3%)</option><option value='39.3|John McGinn: 1+ strzal celny'>John McGinn: 1+ strzal celny (39.3%)</option><option value='32.7|John McGinn: 2+ strzaly ogolnie'>John McGinn: 2+ strzaly (32.7%)</option><option value='28.1|Emiliano Buendía: 1+ strzal celny'>Emiliano Buendía: 1+ strzal celny (28.1%)</option><option value='63.8|Emiliano Buendía: 2+ strzaly ogolnie'>Emiliano Buendía: 2+ strzaly (63.8%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-575953' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(575953)'></span>
+        <span id='wynik-575953' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(575953, 'Chelsea vs Aston Villa')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>63.2%</b> | NIE: <b>36.8%</b></td><td>Top DW: <b>1:1</b> (12.0%) | <b>2:1</b> (8.9%) | <b>1:2</b> (7.3%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>23.3%</b> | X: <b>20.5%</b> | 2: <b>56.2%</b></td><td>H(1:0): 1: <b>69.0%</b> | X: <b>16.9%</b> | 2: <b>14.1%</b></td></tr>
+            <tr><td>Gole (0-5) Chelsea</td><td colspan='2' style='font-size:12px;'>0g:<b>17.4%</b> 1g:<b>30.4%</b> 2g:<b>26.6%</b> 3g:<b>15.5%</b> 4g:<b>6.8%</b> 5g:<b>2.4%</b></td></tr>
+            <tr><td>Gole (0-5) Aston Villa</td><td colspan='2' style='font-size:12px;'>0g:<b>23.7%</b> 1g:<b>34.1%</b> 2g:<b>24.6%</b> 3g:<b>11.8%</b> 4g:<b>4.2%</b> 5g:<b>1.2%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>5.8</b> vs <b>2.8</b></td><td>0-7: <b>37.3%</b> | 8-10: <b>37.9%</b> | 11+: <b>24.8%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>1.6</b> vs <b>2.1</b></td><td>0-2: <b>28.5%</b> | 3-4: <b>40.2%</b> | 5+: <b>31.3%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>8.3</b> vs <b>10.3</b></td><td>Mecz Ov 21.5: <b>24.4%</b> | Chelsea Ov 10.5: <b>21.5%</b> | Aston Villa Ov 10.5: <b>45.4%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>61.4%</b> | Chelsea Ov 3.5: <b>77.5%</b> | Aston Villa Ov 3.5: <b>39.7%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Morgan Rogers</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>77.4%</b>)</div><div><b>João Pedro</b>: 1+ celny (<b>69.9%</b>) | 2+ strzaly (<b>73.3%</b>)</div><div><b>Cole Palmer</b>: 1+ celny (<b>56.4%</b>) | 2+ strzaly (<b>77.4%</b>)</div><div><b>Pedro Neto</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>47.5%</b>)</div></td><td style='font-size:12px;'><div><b>Nicolas Jackson</b>: 1+ celny (<b>55.1%</b>) | 2+ strzaly (<b>69.2%</b>)</div><div><b>Johan Manzambi</b>: 1+ celny (<b>77.7%</b>) | 2+ strzaly (<b>97.3%</b>)</div><div><b>John McGinn</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>32.7%</b>)</div><div><b>Emiliano Buendía</b>: 1+ celny (<b>28.1%</b>) | 2+ strzaly (<b>63.8%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Chelsea (ost. 5):</small><div class='badges'><span class='badge loss'>P 0:3 vs BRE</span><span class='badge draw'>R 2:2 vs HUL</span><span class='badge loss'>P 1:2 vs ARS</span><span class='badge win'>W 4:3 vs BHA</span><span class='badge win'>W 3:2 vs FUL</span></div></div><div><small>Aston Villa (ost. 5):</small><div class='badges'><span class='badge win'>W 3:2 vs TOT</span><span class='badge loss'>P 1:2 vs NFO</span><span class='badge draw'>R 0:0 vs HUL</span><span class='badge loss'>P 0:1 vs ARS</span><span class='badge loss'>P 0:4 vs BHA</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>Mecz Over 1.5 Gola</b> (82.7%) &nbsp;+&nbsp; <b>1X (Chelsea lub X)</b> (68.9%) &nbsp;+&nbsp; <b>BTTS: Obie strzela TAK</b> (63.2%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Chelsea vs Aston Villa", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 82.7}, {"mecz": "Chelsea vs Aston Villa", "typ": "1X (Chelsea lub X)", "kurs": 1.35, "szansa": 68.9}, {"mecz": "Chelsea vs Aston Villa", "typ": "BTTS: Obie strzela TAK", "kurs": 1.75, "szansa": 63.2}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>82.7%</b> | Ov 2.5 G: <b>61.8%</b></span>
+            <a href='https://superbet.plChelsea' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='spanish laliga athletic club real betis ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>Spanish LALIGA</span><span>21.12.2026 godz. 21:00</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>1 (Athletic Club - 38.6%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Athletic Club</div><div class='team-record'>6-6-4 | Proba: 16 m.</div><div><span class='tag-ok'>Odpoczynek: 121 dni</span></div><div class='team-prob'>38.6%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>29.7%</div></div>
+            <div class='team'><div class='team-name'>Real Betis</div><div class='team-record'>9-4-3 | Proba: 16 m.</div><div><span class='tag-ok'>Odpoczynek: 122 dni</span></div><div class='team-prob'>31.7%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:38.6%;'></div><div class='p-draw' style='width:29.7%;'></div><div class='p-away' style='width:31.7%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-707235' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(707235)'><option value='38.6|Athletic Club wygra (1)'>1 - Athletic Club wygra (38.6%)</option><option value='29.7|Remis (X)'>X - Remis (29.7%)</option><option value='31.7|Real Betis wygra (2)'>2 - Real Betis wygra (31.7%)</option><option value='68.3|1X (Athletic Club lub X)'>1X - Athletic Club lub Remis (68.3%)</option><option value='61.4|X2 (Real Betis lub X)'>X2 - Real Betis lub Remis (61.4%)</option><option value='17.3|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (17.3%)</option><option value='21.0|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (21.0%)</option><option value='61.7|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (61.7%)</option><option value='68.1|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (68.1%)</option><option value='18.8|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (18.8%)</option><option value='13.1|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (13.1%)</option><option value='50.7|BTTS: TAK'>BTTS: Obie strzela TAK (50.7%)</option><option value='49.3|BTTS: NIE'>BTTS: Obie strzela NIE (49.3%)</option><option value='14.6|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (14.6%)</option><option value='10.6|Dokladny wynik 1:0'>Dokladny wynik: 1:0 (10.6%)</option><option value='9.5|Dokladny wynik 0:0'>Dokladny wynik: 0:0 (9.5%)</option><option value='9.4|Dokladny wynik 0:1'>Dokladny wynik: 0:1 (9.4%)</option><option value='8.1|Dokladny wynik 2:1'>Dokladny wynik: 2:1 (8.1%)</option><option value='27.0|Athletic Club: dokladnie 0 goli'>Athletic Club dokladnie 0 goli (27.0%)</option><option value='35.3|Athletic Club: dokladnie 1 goli'>Athletic Club dokladnie 1 goli (35.3%)</option><option value='23.2|Athletic Club: dokladnie 2 goli'>Athletic Club dokladnie 2 goli (23.2%)</option><option value='10.1|Athletic Club: dokladnie 3 goli'>Athletic Club dokladnie 3 goli (10.1%)</option><option value='3.3|Athletic Club: dokladnie 4 goli'>Athletic Club dokladnie 4 goli (3.3%)</option><option value='0.9|Athletic Club: dokladnie 5 goli'>Athletic Club dokladnie 5 goli (0.9%)</option><option value='31.0|Real Betis: dokladnie 0 goli'>Real Betis dokladnie 0 goli (31.0%)</option><option value='36.3|Real Betis: dokladnie 1 goli'>Real Betis dokladnie 1 goli (36.3%)</option><option value='21.2|Real Betis: dokladnie 2 goli'>Real Betis dokladnie 2 goli (21.2%)</option><option value='8.3|Real Betis: dokladnie 3 goli'>Real Betis dokladnie 3 goli (8.3%)</option><option value='2.4|Real Betis: dokladnie 4 goli'>Real Betis dokladnie 4 goli (2.4%)</option><option value='0.6|Real Betis: dokladnie 5 goli'>Real Betis dokladnie 5 goli (0.6%)</option><option value='15.0|Rozne przedzial 0-7'>Rozne przedzial 0-7 (15.0%)</option><option value='32.2|Rozne przedzial 8-10'>Rozne przedzial 8-10 (32.2%)</option><option value='52.8|Rozne przedzial 11+'>Rozne przedzial 11+ (52.8%)</option><option value='28.5|Kartki przedzial 0-2'>Kartki przedzial 0-2 (28.5%)</option><option value='40.2|Kartki przedzial 3-4'>Kartki przedzial 3-4 (40.2%)</option><option value='31.3|Kartki przedzial 5+'>Kartki przedzial 5+ (31.3%)</option><option value='44.2|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (44.2%)</option><option value='56.4|Athletic Club faule: Over 10.5'>Athletic Club faule Ov 10.5 (56.4%)</option><option value='39.2|Real Betis faule: Over 10.5'>Real Betis faule Ov 10.5 (39.2%)</option><option value='88.6|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (88.6%)</option><option value='69.0|Athletic Club strzaly celne: Over 3.5'>Athletic Club strzaly celne Ov 3.5 (69.0%)</option><option value='90.7|Real Betis strzaly celne: Over 3.5'>Real Betis strzaly celne Ov 3.5 (90.7%)</option><option value='56.4|Oihan Sancet: 1+ strzal celny'>Oihan Sancet: 1+ strzal celny (56.4%)</option><option value='77.4|Oihan Sancet: 2+ strzaly ogolnie'>Oihan Sancet: 2+ strzaly (77.4%)</option><option value='56.4|Iñaki Williams: 1+ strzal celny'>Iñaki Williams: 1+ strzal celny (56.4%)</option><option value='63.8|Iñaki Williams: 2+ strzaly ogolnie'>Iñaki Williams: 2+ strzaly (63.8%)</option><option value='71.3|Robert Navarro: 1+ strzal celny'>Robert Navarro: 1+ strzal celny (71.3%)</option><option value='65.7|Robert Navarro: 2+ strzaly ogolnie'>Robert Navarro: 2+ strzaly (65.7%)</option><option value='39.3|Nico Williams: 1+ strzal celny'>Nico Williams: 1+ strzal celny (39.3%)</option><option value='65.7|Nico Williams: 2+ strzaly ogolnie'>Nico Williams: 2+ strzaly (65.7%)</option><option value='86.5|Antony: 1+ strzal celny'>Antony: 1+ strzal celny (86.5%)</option><option value='97.6|Antony: 2+ strzaly ogolnie'>Antony: 2+ strzaly (97.6%)</option><option value='63.2|Cucho Hernández: 1+ strzal celny'>Cucho Hernández: 1+ strzal celny (63.2%)</option><option value='52.2|Cucho Hernández: 2+ strzaly ogolnie'>Cucho Hernández: 2+ strzaly (52.2%)</option><option value='52.8|Rodrigo Riquelme: 1+ strzal celny'>Rodrigo Riquelme: 1+ strzal celny (52.8%)</option><option value='44.2|Rodrigo Riquelme: 2+ strzaly ogolnie'>Rodrigo Riquelme: 2+ strzaly (44.2%)</option><option value='63.2|Abde Ezzalzouli: 1+ strzal celny'>Abde Ezzalzouli: 1+ strzal celny (63.2%)</option><option value='59.4|Abde Ezzalzouli: 2+ strzaly ogolnie'>Abde Ezzalzouli: 2+ strzaly (59.4%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-707235' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(707235)'></span>
+        <span id='wynik-707235' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(707235, 'Athletic Club vs Real Betis')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>50.7%</b> | NIE: <b>49.3%</b></td><td>Top DW: <b>1:1</b> (14.6%) | <b>1:0</b> (10.6%) | <b>0:0</b> (9.5%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>17.3%</b> | X: <b>21.0%</b> | 2: <b>61.7%</b></td><td>H(1:0): 1: <b>68.1%</b> | X: <b>18.8%</b> | 2: <b>13.1%</b></td></tr>
+            <tr><td>Gole (0-5) Athletic Club</td><td colspan='2' style='font-size:12px;'>0g:<b>27.0%</b> 1g:<b>35.3%</b> 2g:<b>23.2%</b> 3g:<b>10.1%</b> 4g:<b>3.3%</b> 5g:<b>0.9%</b></td></tr>
+            <tr><td>Gole (0-5) Real Betis</td><td colspan='2' style='font-size:12px;'>0g:<b>31.0%</b> 1g:<b>36.3%</b> 2g:<b>21.2%</b> 3g:<b>8.3%</b> 4g:<b>2.4%</b> 5g:<b>0.6%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>6.2</b> vs <b>4.7</b></td><td>0-7: <b>15.0%</b> | 8-10: <b>32.2%</b> | 11+: <b>52.8%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>2.1</b> vs <b>1.6</b></td><td>0-2: <b>28.5%</b> | 3-4: <b>40.2%</b> | 5+: <b>31.3%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>11.2</b> vs <b>9.8</b></td><td>Mecz Ov 21.5: <b>44.2%</b> | Athletic Club Ov 10.5: <b>56.4%</b> | Real Betis Ov 10.5: <b>39.2%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>88.6%</b> | Athletic Club Ov 3.5: <b>69.0%</b> | Real Betis Ov 3.5: <b>90.7%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Oihan Sancet</b>: 1+ celny (<b>56.4%</b>) | 2+ strzaly (<b>77.4%</b>)</div><div><b>Iñaki Williams</b>: 1+ celny (<b>56.4%</b>) | 2+ strzaly (<b>63.8%</b>)</div><div><b>Robert Navarro</b>: 1+ celny (<b>71.3%</b>) | 2+ strzaly (<b>65.7%</b>)</div><div><b>Nico Williams</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>65.7%</b>)</div></td><td style='font-size:12px;'><div><b>Antony</b>: 1+ celny (<b>86.5%</b>) | 2+ strzaly (<b>97.6%</b>)</div><div><b>Cucho Hernández</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>52.2%</b>)</div><div><b>Rodrigo Riquelme</b>: 1+ celny (<b>52.8%</b>) | 2+ strzaly (<b>44.2%</b>)</div><div><b>Abde Ezzalzouli</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>59.4%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Athletic Club (ost. 5):</small><div class='badges'><span class='badge draw'>R 1:1 vs ELC</span><span class='badge win'>W 3:0 vs ATM</span><span class='badge win'>W 2:0 vs CEL</span><span class='badge loss'>P 0:2 vs BAR</span><span class='badge loss'>P 1:3 vs SEV</span></div></div><div><small>Real Betis (ost. 5):</small><div class='badges'><span class='badge win'>W 2:1 vs VIL</span><span class='badge win'>W 1:0 vs RMA</span><span class='badge loss'>P 2:5 vs LEV</span><span class='badge win'>W 1:0 vs VAL</span><span class='badge win'>W 1:0 vs RSO</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>Mecz Over 1.5 Gola</b> (70.9%) &nbsp;+&nbsp; <b>1X (Athletic Club lub X)</b> (68.3%) &nbsp;+&nbsp; <b>X2 (Real Betis lub X)</b> (61.4%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Athletic Club vs Real Betis", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 70.9}, {"mecz": "Athletic Club vs Real Betis", "typ": "1X (Athletic Club lub X)", "kurs": 1.35, "szansa": 68.3}, {"mecz": "Athletic Club vs Real Betis", "typ": "X2 (Real Betis lub X)", "kurs": 1.4, "szansa": 61.4}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>70.9%</b> | Ov 2.5 G: <b>45.1%</b></span>
+            <a href='https://superbet.plAthletic' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='portuguese primeira liga fc famalicao fc porto ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>Portuguese Primeira Liga</span><span>21.12.2026 godz. 21:45</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>2 (FC Porto - 47.8%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>FC Famalicao</div><div class='team-record'>4-5-5 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 136 dni</span></div><div class='team-prob'>23.4%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>28.8%</div></div>
+            <div class='team'><div class='team-name'>FC Porto</div><div class='team-record'>13-1-0 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 134 dni</span></div><div class='team-prob'>47.8%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:23.4%;'></div><div class='p-draw' style='width:28.8%;'></div><div class='p-away' style='width:47.8%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-429839' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(429839)'><option value='23.4|FC Famalicao wygra (1)'>1 - FC Famalicao wygra (23.4%)</option><option value='28.8|Remis (X)'>X - Remis (28.8%)</option><option value='47.8|FC Porto wygra (2)'>2 - FC Porto wygra (47.8%)</option><option value='52.2|1X (FC Famalicao lub X)'>1X - FC Famalicao lub Remis (52.2%)</option><option value='76.6|X2 (FC Porto lub X)'>X2 - FC Porto lub Remis (76.6%)</option><option value='8.2|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (8.2%)</option><option value='15.2|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (15.2%)</option><option value='76.5|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (76.5%)</option><option value='52.3|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (52.3%)</option><option value='23.7|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (23.7%)</option><option value='24.0|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (24.0%)</option><option value='48.2|BTTS: TAK'>BTTS: Obie strzela TAK (48.2%)</option><option value='51.8|BTTS: NIE'>BTTS: Obie strzela NIE (51.8%)</option><option value='14.0|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (14.0%)</option><option value='12.4|Dokladny wynik 0:1'>Dokladny wynik: 0:1 (12.4%)</option><option value='9.8|Dokladny wynik 0:0'>Dokladny wynik: 0:0 (9.8%)</option><option value='9.2|Dokladny wynik 0:2'>Dokladny wynik: 0:2 (9.2%)</option><option value='8.9|Dokladny wynik 1:2'>Dokladny wynik: 1:2 (8.9%)</option><option value='38.3|FC Famalicao: dokladnie 0 goli'>FC Famalicao dokladnie 0 goli (38.3%)</option><option value='36.8|FC Famalicao: dokladnie 1 goli'>FC Famalicao dokladnie 1 goli (36.8%)</option><option value='17.6|FC Famalicao: dokladnie 2 goli'>FC Famalicao dokladnie 2 goli (17.6%)</option><option value='5.6|FC Famalicao: dokladnie 3 goli'>FC Famalicao dokladnie 3 goli (5.6%)</option><option value='1.4|FC Famalicao: dokladnie 4 goli'>FC Famalicao dokladnie 4 goli (1.4%)</option><option value='0.3|FC Famalicao: dokladnie 5 goli'>FC Famalicao dokladnie 5 goli (0.3%)</option><option value='22.5|FC Porto: dokladnie 0 goli'>FC Porto dokladnie 0 goli (22.5%)</option><option value='33.6|FC Porto: dokladnie 1 goli'>FC Porto dokladnie 1 goli (33.6%)</option><option value='25.0|FC Porto: dokladnie 2 goli'>FC Porto dokladnie 2 goli (25.0%)</option><option value='12.4|FC Porto: dokladnie 3 goli'>FC Porto dokladnie 3 goli (12.4%)</option><option value='4.6|FC Porto: dokladnie 4 goli'>FC Porto dokladnie 4 goli (4.6%)</option><option value='1.4|FC Porto: dokladnie 5 goli'>FC Porto dokladnie 5 goli (1.4%)</option><option value='4.6|Rozne przedzial 0-7'>Rozne przedzial 0-7 (4.6%)</option><option value='18.1|Rozne przedzial 8-10'>Rozne przedzial 8-10 (18.1%)</option><option value='77.3|Rozne przedzial 11+'>Rozne przedzial 11+ (77.3%)</option><option value='44.6|Kartki przedzial 0-2'>Kartki przedzial 0-2 (44.6%)</option><option value='38.6|Kartki przedzial 3-4'>Kartki przedzial 3-4 (38.6%)</option><option value='16.8|Kartki przedzial 5+'>Kartki przedzial 5+ (16.8%)</option><option value='77.7|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (77.7%)</option><option value='67.3|FC Famalicao faule: Over 10.5'>FC Famalicao faule Ov 10.5 (67.3%)</option><option value='76.5|FC Porto faule: Over 10.5'>FC Porto faule Ov 10.5 (76.5%)</option><option value='66.4|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (66.4%)</option><option value='28.6|FC Famalicao strzaly celne: Over 3.5'>FC Famalicao strzaly celne Ov 3.5 (28.6%)</option><option value='86.6|FC Porto strzaly celne: Over 3.5'>FC Porto strzaly celne Ov 3.5 (86.6%)</option><option value='48.8|Sorriso: 1+ strzal celny'>Sorriso: 1+ strzal celny (48.8%)</option><option value='67.6|Sorriso: 2+ strzaly ogolnie'>Sorriso: 2+ strzaly (67.6%)</option><option value='39.3|Georgios Koutsias: 1+ strzal celny'>Georgios Koutsias: 1+ strzal celny (39.3%)</option><option value='26.4|Georgios Koutsias: 2+ strzaly ogolnie'>Georgios Koutsias: 2+ strzaly (26.4%)</option><option value='15.6|Finn van Breemen: 1+ strzal celny'>Finn van Breemen: 1+ strzal celny (15.6%)</option><option value='4.4|Finn van Breemen: 2+ strzaly ogolnie'>Finn van Breemen: 2+ strzaly (4.4%)</option><option value='28.1|Marcos Peña: 1+ strzal celny'>Marcos Peña: 1+ strzal celny (28.1%)</option><option value='14.5|Marcos Peña: 2+ strzaly ogolnie'>Marcos Peña: 2+ strzaly (14.5%)</option><option value='69.0|William Gomes: 1+ strzal celny'>William Gomes: 1+ strzal celny (69.0%)</option><option value='74.6|William Gomes: 2+ strzaly ogolnie'>William Gomes: 2+ strzaly (74.6%)</option><option value='63.2|Gabri Veiga: 1+ strzal celny'>Gabri Veiga: 1+ strzal celny (63.2%)</option><option value='71.3|Gabri Veiga: 2+ strzaly ogolnie'>Gabri Veiga: 2+ strzaly (71.3%)</option><option value='63.2|André Silva: 1+ strzal celny'>André Silva: 1+ strzal celny (63.2%)</option><option value='59.4|André Silva: 2+ strzaly ogolnie'>André Silva: 2+ strzaly (59.4%)</option><option value='45.1|Victor Froholdt: 1+ strzal celny'>Victor Froholdt: 1+ strzal celny (45.1%)</option><option value='26.4|Victor Froholdt: 2+ strzaly ogolnie'>Victor Froholdt: 2+ strzaly (26.4%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-429839' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(429839)'></span>
+        <span id='wynik-429839' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(429839, 'FC Famalicao vs FC Porto')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>48.2%</b> | NIE: <b>51.8%</b></td><td>Top DW: <b>1:1</b> (14.0%) | <b>0:1</b> (12.4%) | <b>0:0</b> (9.8%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>8.2%</b> | X: <b>15.2%</b> | 2: <b>76.5%</b></td><td>H(1:0): 1: <b>52.3%</b> | X: <b>23.7%</b> | 2: <b>24.0%</b></td></tr>
+            <tr><td>Gole (0-5) FC Famalicao</td><td colspan='2' style='font-size:12px;'>0g:<b>38.3%</b> 1g:<b>36.8%</b> 2g:<b>17.6%</b> 3g:<b>5.6%</b> 4g:<b>1.4%</b> 5g:<b>0.3%</b></td></tr>
+            <tr><td>Gole (0-5) FC Porto</td><td colspan='2' style='font-size:12px;'>0g:<b>22.5%</b> 1g:<b>33.6%</b> 2g:<b>25.0%</b> 3g:<b>12.4%</b> 4g:<b>4.6%</b> 5g:<b>1.4%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>5.8</b> vs <b>7.5</b></td><td>0-7: <b>4.6%</b> | 8-10: <b>18.1%</b> | 11+: <b>77.3%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>2.1</b> vs <b>0.8</b></td><td>0-2: <b>44.6%</b> | 3-4: <b>38.6%</b> | 5+: <b>16.8%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>12.2</b> vs <b>13.2</b></td><td>Mecz Ov 21.5: <b>77.7%</b> | FC Famalicao Ov 10.5: <b>67.3%</b> | FC Porto Ov 10.5: <b>76.5%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>66.4%</b> | FC Famalicao Ov 3.5: <b>28.6%</b> | FC Porto Ov 3.5: <b>86.6%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Sorriso</b>: 1+ celny (<b>48.8%</b>) | 2+ strzaly (<b>67.6%</b>)</div><div><b>Georgios Koutsias</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>26.4%</b>)</div><div><b>Finn van Breemen</b>: 1+ celny (<b>15.6%</b>) | 2+ strzaly (<b>4.4%</b>)</div><div><b>Marcos Peña</b>: 1+ celny (<b>28.1%</b>) | 2+ strzaly (<b>14.5%</b>)</div></td><td style='font-size:12px;'><div><b>William Gomes</b>: 1+ celny (<b>69.0%</b>) | 2+ strzaly (<b>74.6%</b>)</div><div><b>Gabri Veiga</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>71.3%</b>)</div><div><b>André Silva</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>59.4%</b>)</div><div><b>Victor Froholdt</b>: 1+ celny (<b>45.1%</b>) | 2+ strzaly (<b>26.4%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>FC Famalicao (ost. 5):</small><div class='badges'><span class='badge draw'>R 2:2 vs EST</span><span class='badge draw'>R 0:0 vs GVFC</span><span class='badge loss'>P 0:1 vs CDSC</span><span class='badge loss'>P 1:2 vs MAR</span><span class='badge draw'>R 1:1 vs EPF</span></div></div><div><small>FC Porto (ost. 5):</small><div class='badges'><span class='badge win'>W 2:1 vs MFC</span><span class='badge win'>W 3:0 vs ACV</span><span class='badge win'>W 2:0 vs FCA</span><span class='badge win'>W 2:0 vs RAFC</span><span class='badge win'>W 2:0 vs ALV</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>Faule w meczu Over 21.5</b> (77.7%) &nbsp;+&nbsp; <b>X2 (FC Porto lub X)</b> (76.6%) &nbsp;+&nbsp; <b>Mecz Over 1.5 Gola</b> (70.2%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "FC Famalicao vs FC Porto", "typ": "Faule w meczu Over 21.5", "kurs": 1.75, "szansa": 77.7}, {"mecz": "FC Famalicao vs FC Porto", "typ": "X2 (FC Porto lub X)", "kurs": 1.4, "szansa": 76.6}, {"mecz": "FC Famalicao vs FC Porto", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 70.2}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>70.2%</b> | Ov 2.5 G: <b>44.3%</b></span>
+            <a href='https://superbet.plFC' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='portuguese primeira liga braga académico de viseu ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>Portuguese Primeira Liga</span><span>22.12.2026 godz. 19:45</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>1 (Braga - 45.5%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Braga</div><div class='team-record'>6-3-5 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 135 dni</span></div><div class='team-prob'>45.5%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>27.6%</div></div>
+            <div class='team'><div class='team-name'>Académico de Viseu</div><div class='team-record'>6-3-5 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 135 dni</span></div><div class='team-prob'>26.9%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:45.5%;'></div><div class='p-draw' style='width:27.6%;'></div><div class='p-away' style='width:26.9%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-939879' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(939879)'><option value='45.5|Braga wygra (1)'>1 - Braga wygra (45.5%)</option><option value='27.6|Remis (X)'>X - Remis (27.6%)</option><option value='26.9|Académico de Viseu wygra (2)'>2 - Académico de Viseu wygra (26.9%)</option><option value='73.1|1X (Braga lub X)'>1X - Braga lub Remis (73.1%)</option><option value='54.5|X2 (Académico de Viseu lub X)'>X2 - Académico de Viseu lub Remis (54.5%)</option><option value='23.1|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (23.1%)</option><option value='22.3|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (22.3%)</option><option value='54.6|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (54.6%)</option><option value='73.1|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (73.1%)</option><option value='16.3|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (16.3%)</option><option value='10.6|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (10.6%)</option><option value='54.0|BTTS: TAK'>BTTS: Obie strzela TAK (54.0%)</option><option value='46.0|BTTS: NIE'>BTTS: Obie strzela NIE (46.0%)</option><option value='13.7|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (13.7%)</option><option value='10.2|Dokladny wynik 1:0'>Dokladny wynik: 1:0 (10.2%)</option><option value='9.0|Dokladny wynik 2:1'>Dokladny wynik: 2:1 (9.0%)</option><option value='7.9|Dokladny wynik 2:0'>Dokladny wynik: 2:0 (7.9%)</option><option value='7.7|Dokladny wynik 0:0'>Dokladny wynik: 0:0 (7.7%)</option><option value='21.0|Braga: dokladnie 0 goli'>Braga dokladnie 0 goli (21.0%)</option><option value='32.8|Braga: dokladnie 1 goli'>Braga dokladnie 1 goli (32.8%)</option><option value='25.6|Braga: dokladnie 2 goli'>Braga dokladnie 2 goli (25.6%)</option><option value='13.3|Braga: dokladnie 3 goli'>Braga dokladnie 3 goli (13.3%)</option><option value='5.2|Braga: dokladnie 4 goli'>Braga dokladnie 4 goli (5.2%)</option><option value='1.6|Braga: dokladnie 5 goli'>Braga dokladnie 5 goli (1.6%)</option><option value='32.0|Académico de Viseu: dokladnie 0 goli'>Académico de Viseu dokladnie 0 goli (32.0%)</option><option value='36.5|Académico de Viseu: dokladnie 1 goli'>Académico de Viseu dokladnie 1 goli (36.5%)</option><option value='20.8|Académico de Viseu: dokladnie 2 goli'>Académico de Viseu dokladnie 2 goli (20.8%)</option><option value='7.9|Académico de Viseu: dokladnie 3 goli'>Académico de Viseu dokladnie 3 goli (7.9%)</option><option value='2.3|Académico de Viseu: dokladnie 4 goli'>Académico de Viseu dokladnie 4 goli (2.3%)</option><option value='0.5|Académico de Viseu: dokladnie 5 goli'>Académico de Viseu dokladnie 5 goli (0.5%)</option><option value='62.8|Rozne przedzial 0-7'>Rozne przedzial 0-7 (62.8%)</option><option value='28.7|Rozne przedzial 8-10'>Rozne przedzial 8-10 (28.7%)</option><option value='8.5|Rozne przedzial 11+'>Rozne przedzial 11+ (8.5%)</option><option value='16.3|Kartki przedzial 0-2'>Kartki przedzial 0-2 (16.3%)</option><option value='35.1|Kartki przedzial 3-4'>Kartki przedzial 3-4 (35.1%)</option><option value='48.6|Kartki przedzial 5+'>Kartki przedzial 5+ (48.6%)</option><option value='85.6|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (85.6%)</option><option value='80.4|Braga faule: Over 10.5'>Braga faule Ov 10.5 (80.4%)</option><option value='77.3|Académico de Viseu faule: Over 10.5'>Académico de Viseu faule Ov 10.5 (77.3%)</option><option value='44.6|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (44.6%)</option><option value='62.3|Braga strzaly celne: Over 3.5'>Braga strzaly celne Ov 3.5 (62.3%)</option><option value='35.3|Académico de Viseu strzaly celne: Over 3.5'>Académico de Viseu strzaly celne Ov 3.5 (35.3%)</option><option value='55.1|Pau Víctor: 1+ strzal celny'>Pau Víctor: 1+ strzal celny (55.1%)</option><option value='47.5|Pau Víctor: 2+ strzaly ogolnie'>Pau Víctor: 2+ strzaly (47.5%)</option><option value='63.2|Gabri Martínez: 1+ strzal celny'>Gabri Martínez: 1+ strzal celny (63.2%)</option><option value='67.6|Gabri Martínez: 2+ strzaly ogolnie'>Gabri Martínez: 2+ strzaly (67.6%)</option><option value='33.0|Gustaf Lagerbielke: 1+ strzal celny'>Gustaf Lagerbielke: 1+ strzal celny (33.0%)</option><option value='19.1|Gustaf Lagerbielke: 2+ strzaly ogolnie'>Gustaf Lagerbielke: 2+ strzaly (19.1%)</option><option value='33.0|Demir Ege Tiknaz: 1+ strzal celny'>Demir Ege Tiknaz: 1+ strzal celny (33.0%)</option><option value='12.2|Demir Ege Tiknaz: 2+ strzaly ogolnie'>Demir Ege Tiknaz: 2+ strzaly (12.2%)</option><option value='56.4|André Clóvis: 1+ strzal celny'>André Clóvis: 1+ strzal celny (56.4%)</option><option value='54.6|André Clóvis: 2+ strzaly ogolnie'>André Clóvis: 2+ strzaly (54.6%)</option><option value='28.1|João Guilherme: 1+ strzal celny'>João Guilherme: 1+ strzal celny (28.1%)</option><option value='67.6|João Guilherme: 2+ strzaly ogolnie'>João Guilherme: 2+ strzaly (67.6%)</option><option value='28.1|Soufiane Messeguem: 1+ strzal celny'>Soufiane Messeguem: 1+ strzal celny (28.1%)</option><option value='14.5|Soufiane Messeguem: 2+ strzaly ogolnie'>Soufiane Messeguem: 2+ strzaly (14.5%)</option><option value='48.8|Lorougnon Gohi: 1+ strzal celny'>Lorougnon Gohi: 1+ strzal celny (48.8%)</option><option value='38.4|Lorougnon Gohi: 2+ strzaly ogolnie'>Lorougnon Gohi: 2+ strzaly (38.4%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-939879' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(939879)'></span>
+        <span id='wynik-939879' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(939879, 'Braga vs Académico de Viseu')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>54.0%</b> | NIE: <b>46.0%</b></td><td>Top DW: <b>1:1</b> (13.7%) | <b>1:0</b> (10.2%) | <b>2:1</b> (9.0%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>23.1%</b> | X: <b>22.3%</b> | 2: <b>54.6%</b></td><td>H(1:0): 1: <b>73.1%</b> | X: <b>16.3%</b> | 2: <b>10.6%</b></td></tr>
+            <tr><td>Gole (0-5) Braga</td><td colspan='2' style='font-size:12px;'>0g:<b>21.0%</b> 1g:<b>32.8%</b> 2g:<b>25.6%</b> 3g:<b>13.3%</b> 4g:<b>5.2%</b> 5g:<b>1.6%</b></td></tr>
+            <tr><td>Gole (0-5) Académico de Viseu</td><td colspan='2' style='font-size:12px;'>0g:<b>32.0%</b> 1g:<b>36.5%</b> 2g:<b>20.8%</b> 3g:<b>7.9%</b> 4g:<b>2.3%</b> 5g:<b>0.5%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>4.0</b> vs <b>2.8</b></td><td>0-7: <b>62.8%</b> | 8-10: <b>28.7%</b> | 11+: <b>8.5%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>2.0</b> vs <b>2.6</b></td><td>0-2: <b>16.3%</b> | 3-4: <b>35.1%</b> | 5+: <b>48.6%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>13.7</b> vs <b>13.3</b></td><td>Mecz Ov 21.5: <b>85.6%</b> | Braga Ov 10.5: <b>80.4%</b> | Académico de Viseu Ov 10.5: <b>77.3%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>44.6%</b> | Braga Ov 3.5: <b>62.3%</b> | Académico de Viseu Ov 3.5: <b>35.3%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Pau Víctor</b>: 1+ celny (<b>55.1%</b>) | 2+ strzaly (<b>47.5%</b>)</div><div><b>Gabri Martínez</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>67.6%</b>)</div><div><b>Gustaf Lagerbielke</b>: 1+ celny (<b>33.0%</b>) | 2+ strzaly (<b>19.1%</b>)</div><div><b>Demir Ege Tiknaz</b>: 1+ celny (<b>33.0%</b>) | 2+ strzaly (<b>12.2%</b>)</div></td><td style='font-size:12px;'><div><b>André Clóvis</b>: 1+ celny (<b>56.4%</b>) | 2+ strzaly (<b>54.6%</b>)</div><div><b>João Guilherme</b>: 1+ celny (<b>28.1%</b>) | 2+ strzaly (<b>67.6%</b>)</div><div><b>Soufiane Messeguem</b>: 1+ celny (<b>28.1%</b>) | 2+ strzaly (<b>14.5%</b>)</div><div><b>Lorougnon Gohi</b>: 1+ celny (<b>48.8%</b>) | 2+ strzaly (<b>38.4%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Braga (ost. 5):</small><div class='badges'><span class='badge win'>W 1:0 vs EPF</span><span class='badge loss'>P 1:2 vs EST</span><span class='badge win'>W 2:1 vs ALV</span><span class='badge win'>W 1:0 vs VSC</span><span class='badge draw'>R 2:2 vs MFC</span></div></div><div><small>Académico de Viseu (ost. 5):</small><div class='badges'><span class='badge win'>W 1:0 vs GVFC</span><span class='badge loss'>P 0:3 vs FCP</span><span class='badge draw'>R 2:2 vs MAR</span><span class='badge loss'>P 0:1 vs CDSC</span><span class='badge draw'>R 2:2 vs SLB</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>Faule w meczu Over 21.5</b> (85.6%) &nbsp;+&nbsp; <b>Mecz Over 1.5 Gola</b> (75.1%) &nbsp;+&nbsp; <b>1X (Braga lub X)</b> (73.1%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Braga vs Académico de Viseu", "typ": "Faule w meczu Over 21.5", "kurs": 1.75, "szansa": 85.6}, {"mecz": "Braga vs Académico de Viseu", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 75.1}, {"mecz": "Braga vs Académico de Viseu", "typ": "1X (Braga lub X)", "kurs": 1.35, "szansa": 73.1}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>75.1%</b> | Ov 2.5 G: <b>50.6%</b></span>
+            <a href='https://superbet.plBraga' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='english league one mansfield town leyton orient ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>English League One</span><span>22.12.2026 godz. 20:45</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>2 (Leyton Orient - 37.7%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Mansfield Town</div><div class='team-record'>5-6-7 | Proba: 18 m.</div><div><span class='tag-ok'>Odpoczynek: 129 dni</span></div><div class='team-prob'>31.9%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>30.4%</div></div>
+            <div class='team'><div class='team-name'>Leyton Orient</div><div class='team-record'>8-2-8 | Proba: 18 m.</div><div><span class='tag-ok'>Odpoczynek: 129 dni</span></div><div class='team-prob'>37.7%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:31.9%;'></div><div class='p-draw' style='width:30.4%;'></div><div class='p-away' style='width:37.7%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-231022' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(231022)'><option value='31.9|Mansfield Town wygra (1)'>1 - Mansfield Town wygra (31.9%)</option><option value='30.4|Remis (X)'>X - Remis (30.4%)</option><option value='37.7|Leyton Orient wygra (2)'>2 - Leyton Orient wygra (37.7%)</option><option value='62.3|1X (Mansfield Town lub X)'>1X - Mansfield Town lub Remis (62.3%)</option><option value='68.1|X2 (Leyton Orient lub X)'>X2 - Leyton Orient lub Remis (68.1%)</option><option value='13.0|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (13.0%)</option><option value='19.0|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (19.0%)</option><option value='68.0|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (68.0%)</option><option value='62.4|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (62.4%)</option><option value='21.0|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (21.0%)</option><option value='16.6|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (16.6%)</option><option value='49.1|BTTS: TAK'>BTTS: Obie strzela TAK (49.1%)</option><option value='50.9|BTTS: NIE'>BTTS: Obie strzela NIE (50.9%)</option><option value='14.8|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (14.8%)</option><option value='11.0|Dokladny wynik 0:1'>Dokladny wynik: 0:1 (11.0%)</option><option value='10.3|Dokladny wynik 0:0'>Dokladny wynik: 0:0 (10.3%)</option><option value='10.0|Dokladny wynik 1:0'>Dokladny wynik: 1:0 (10.0%)</option><option value='7.9|Dokladny wynik 1:2'>Dokladny wynik: 1:2 (7.9%)</option><option value='32.0|Mansfield Town: dokladnie 0 goli'>Mansfield Town dokladnie 0 goli (32.0%)</option><option value='36.5|Mansfield Town: dokladnie 1 goli'>Mansfield Town dokladnie 1 goli (36.5%)</option><option value='20.8|Mansfield Town: dokladnie 2 goli'>Mansfield Town dokladnie 2 goli (20.8%)</option><option value='7.9|Mansfield Town: dokladnie 3 goli'>Mansfield Town dokladnie 3 goli (7.9%)</option><option value='2.3|Mansfield Town: dokladnie 4 goli'>Mansfield Town dokladnie 4 goli (2.3%)</option><option value='0.5|Mansfield Town: dokladnie 5 goli'>Mansfield Town dokladnie 5 goli (0.5%)</option><option value='28.4|Leyton Orient: dokladnie 0 goli'>Leyton Orient dokladnie 0 goli (28.4%)</option><option value='35.7|Leyton Orient: dokladnie 1 goli'>Leyton Orient dokladnie 1 goli (35.7%)</option><option value='22.5|Leyton Orient: dokladnie 2 goli'>Leyton Orient dokladnie 2 goli (22.5%)</option><option value='9.5|Leyton Orient: dokladnie 3 goli'>Leyton Orient dokladnie 3 goli (9.5%)</option><option value='3.0|Leyton Orient: dokladnie 4 goli'>Leyton Orient dokladnie 4 goli (3.0%)</option><option value='0.8|Leyton Orient: dokladnie 5 goli'>Leyton Orient dokladnie 5 goli (0.8%)</option><option value='52.5|Rozne przedzial 0-7'>Rozne przedzial 0-7 (52.5%)</option><option value='33.8|Rozne przedzial 8-10'>Rozne przedzial 8-10 (33.8%)</option><option value='13.7|Rozne przedzial 11+'>Rozne przedzial 11+ (13.7%)</option><option value='18.5|Kartki przedzial 0-2'>Kartki przedzial 0-2 (18.5%)</option><option value='36.6|Kartki przedzial 3-4'>Kartki przedzial 3-4 (36.6%)</option><option value='44.9|Kartki przedzial 5+'>Kartki przedzial 5+ (44.9%)</option><option value='84.8|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (84.8%)</option><option value='82.4|Mansfield Town faule: Over 10.5'>Mansfield Town faule Ov 10.5 (82.4%)</option><option value='73.1|Leyton Orient faule: Over 10.5'>Leyton Orient faule Ov 10.5 (73.1%)</option><option value='57.5|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (57.5%)</option><option value='50.6|Mansfield Town strzaly celne: Over 3.5'>Mansfield Town strzaly celne Ov 3.5 (50.6%)</option><option value='65.8|Leyton Orient strzaly celne: Over 3.5'>Leyton Orient strzaly celne Ov 3.5 (65.8%)</option><option value='86.5|Jonathan Russell: 1+ strzal celny'>Jonathan Russell: 1+ strzal celny (86.5%)</option><option value='88.1|Jonathan Russell: 2+ strzaly ogolnie'>Jonathan Russell: 2+ strzaly (88.1%)</option><option value='45.1|Michael Smith: 1+ strzal celny'>Michael Smith: 1+ strzal celny (45.1%)</option><option value='59.4|Michael Smith: 2+ strzaly ogolnie'>Michael Smith: 2+ strzaly (59.4%)</option><option value='39.3|Louis Reed: 1+ strzal celny'>Louis Reed: 1+ strzal celny (39.3%)</option><option value='38.4|Louis Reed: 2+ strzaly ogolnie'>Louis Reed: 2+ strzaly (38.4%)</option><option value='63.2|Rhys Oates: 1+ strzal celny'>Rhys Oates: 1+ strzal celny (63.2%)</option><option value='59.4|Rhys Oates: 2+ strzaly ogolnie'>Rhys Oates: 2+ strzaly (59.4%)</option><option value='77.7|Yusuf Akhamrich: 1+ strzal celny'>Yusuf Akhamrich: 1+ strzal celny (77.7%)</option><option value='67.6|Yusuf Akhamrich: 2+ strzaly ogolnie'>Yusuf Akhamrich: 2+ strzaly (67.6%)</option><option value='63.2|Jaze Kabia: 1+ strzal celny'>Jaze Kabia: 1+ strzal celny (63.2%)</option><option value='54.6|Jaze Kabia: 2+ strzaly ogolnie'>Jaze Kabia: 2+ strzaly (54.6%)</option><option value='28.1|Idris El Mizouni: 1+ strzal celny'>Idris El Mizouni: 1+ strzal celny (28.1%)</option><option value='32.7|Idris El Mizouni: 2+ strzaly ogolnie'>Idris El Mizouni: 2+ strzaly (32.7%)</option><option value='28.1|Joseph Olowu: 1+ strzal celny'>Joseph Olowu: 1+ strzal celny (28.1%)</option><option value='14.5|Joseph Olowu: 2+ strzaly ogolnie'>Joseph Olowu: 2+ strzaly (14.5%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-231022' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(231022)'></span>
+        <span id='wynik-231022' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(231022, 'Mansfield Town vs Leyton Orient')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>49.1%</b> | NIE: <b>50.9%</b></td><td>Top DW: <b>1:1</b> (14.8%) | <b>0:1</b> (11.0%) | <b>0:0</b> (10.3%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>13.0%</b> | X: <b>19.0%</b> | 2: <b>68.0%</b></td><td>H(1:0): 1: <b>62.4%</b> | X: <b>21.0%</b> | 2: <b>16.6%</b></td></tr>
+            <tr><td>Gole (0-5) Mansfield Town</td><td colspan='2' style='font-size:12px;'>0g:<b>32.0%</b> 1g:<b>36.5%</b> 2g:<b>20.8%</b> 3g:<b>7.9%</b> 4g:<b>2.3%</b> 5g:<b>0.5%</b></td></tr>
+            <tr><td>Gole (0-5) Leyton Orient</td><td colspan='2' style='font-size:12px;'>0g:<b>28.4%</b> 1g:<b>35.7%</b> 2g:<b>22.5%</b> 3g:<b>9.5%</b> 4g:<b>3.0%</b> 5g:<b>0.8%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>3.5</b> vs <b>4.0</b></td><td>0-7: <b>52.5%</b> | 8-10: <b>33.8%</b> | 11+: <b>13.7%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>2.0</b> vs <b>2.4</b></td><td>0-2: <b>18.5%</b> | 3-4: <b>36.6%</b> | 5+: <b>44.9%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>14.0</b> vs <b>12.8</b></td><td>Mecz Ov 21.5: <b>84.8%</b> | Mansfield Town Ov 10.5: <b>82.4%</b> | Leyton Orient Ov 10.5: <b>73.1%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>57.5%</b> | Mansfield Town Ov 3.5: <b>50.6%</b> | Leyton Orient Ov 3.5: <b>65.8%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Jonathan Russell</b>: 1+ celny (<b>86.5%</b>) | 2+ strzaly (<b>88.1%</b>)</div><div><b>Michael Smith</b>: 1+ celny (<b>45.1%</b>) | 2+ strzaly (<b>59.4%</b>)</div><div><b>Louis Reed</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>38.4%</b>)</div><div><b>Rhys Oates</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>59.4%</b>)</div></td><td style='font-size:12px;'><div><b>Yusuf Akhamrich</b>: 1+ celny (<b>77.7%</b>) | 2+ strzaly (<b>67.6%</b>)</div><div><b>Jaze Kabia</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>54.6%</b>)</div><div><b>Idris El Mizouni</b>: 1+ celny (<b>28.1%</b>) | 2+ strzaly (<b>32.7%</b>)</div><div><b>Joseph Olowu</b>: 1+ celny (<b>28.1%</b>) | 2+ strzaly (<b>14.5%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Mansfield Town (ost. 5):</small><div class='badges'><span class='badge loss'>P 0:1 vs BRA</span><span class='badge loss'>P 0:5 vs REA</span><span class='badge win'>W 5:2 vs LTN</span><span class='badge loss'>P 1:2 vs PET</span><span class='badge win'>W 2:1 vs DON</span></div></div><div><small>Leyton Orient (ost. 5):</small><div class='badges'><span class='badge draw'>R 1:1 vs LTN</span><span class='badge win'>W 5:0 vs BRO</span><span class='badge loss'>P 1:3 vs BAR</span><span class='badge win'>W 2:0 vs WGA</span><span class='badge loss'>P 1:2 vs SHW</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>Faule w meczu Over 21.5</b> (84.8%) &nbsp;+&nbsp; <b>Mecz Over 1.5 Gola</b> (69.2%) &nbsp;+&nbsp; <b>X2 (Leyton Orient lub X)</b> (68.1%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Mansfield Town vs Leyton Orient", "typ": "Faule w meczu Over 21.5", "kurs": 1.75, "szansa": 84.8}, {"mecz": "Mansfield Town vs Leyton Orient", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 69.2}, {"mecz": "Mansfield Town vs Leyton Orient", "typ": "X2 (Leyton Orient lub X)", "kurs": 1.4, "szansa": 68.1}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>69.2%</b> | Ov 2.5 G: <b>43.0%</b></span>
+            <a href='https://superbet.plMansfield' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='portuguese primeira liga sporting cp estoril ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>Portuguese Primeira Liga</span><span>22.12.2026 godz. 21:45</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>1 (Sporting CP - 63.9%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Sporting CP</div><div class='team-record'>9-3-2 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 136 dni</span></div><div class='team-prob'>63.9%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>21.9%</div></div>
+            <div class='team'><div class='team-name'>Estoril</div><div class='team-record'>1-3-9 | Proba: 13 m.</div><div><span class='tag-ok'>Odpoczynek: 137 dni</span></div><div class='team-prob'>14.2%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:63.9%;'></div><div class='p-draw' style='width:21.9%;'></div><div class='p-away' style='width:14.2%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-659953' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(659953)'><option value='63.9|Sporting CP wygra (1)'>1 - Sporting CP wygra (63.9%)</option><option value='21.9|Remis (X)'>X - Remis (21.9%)</option><option value='14.2|Estoril wygra (2)'>2 - Estoril wygra (14.2%)</option><option value='85.8|1X (Sporting CP lub X)'>1X - Sporting CP lub Remis (85.8%)</option><option value='36.1|X2 (Estoril lub X)'>X2 - Estoril lub Remis (36.1%)</option><option value='40.0|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (40.0%)</option><option value='23.7|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (23.7%)</option><option value='36.3|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (36.3%)</option><option value='85.7|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (85.7%)</option><option value='9.9|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (9.9%)</option><option value='4.4|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (4.4%)</option><option value='51.2|BTTS: TAK'>BTTS: Obie strzela TAK (51.2%)</option><option value='48.8|BTTS: NIE'>BTTS: Obie strzela NIE (48.8%)</option><option value='11.1|Dokladny wynik 2:0'>Dokladny wynik: 2:0 (11.1%)</option><option value='10.9|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (10.9%)</option><option value='10.6|Dokladny wynik 1:0'>Dokladny wynik: 1:0 (10.6%)</option><option value='9.6|Dokladny wynik 2:1'>Dokladny wynik: 2:1 (9.6%)</option><option value='7.7|Dokladny wynik 3:0'>Dokladny wynik: 3:0 (7.7%)</option><option value='12.4|Sporting CP: dokladnie 0 goli'>Sporting CP dokladnie 0 goli (12.4%)</option><option value='25.9|Sporting CP: dokladnie 1 goli'>Sporting CP dokladnie 1 goli (25.9%)</option><option value='27.0|Sporting CP: dokladnie 2 goli'>Sporting CP dokladnie 2 goli (27.0%)</option><option value='18.8|Sporting CP: dokladnie 3 goli'>Sporting CP dokladnie 3 goli (18.8%)</option><option value='9.8|Sporting CP: dokladnie 4 goli'>Sporting CP dokladnie 4 goli (9.8%)</option><option value='4.1|Sporting CP: dokladnie 5 goli'>Sporting CP dokladnie 5 goli (4.1%)</option><option value='41.9|Estoril: dokladnie 0 goli'>Estoril dokladnie 0 goli (41.9%)</option><option value='36.4|Estoril: dokladnie 1 goli'>Estoril dokladnie 1 goli (36.4%)</option><option value='15.9|Estoril: dokladnie 2 goli'>Estoril dokladnie 2 goli (15.9%)</option><option value='4.6|Estoril: dokladnie 3 goli'>Estoril dokladnie 3 goli (4.6%)</option><option value='1.0|Estoril: dokladnie 4 goli'>Estoril dokladnie 4 goli (1.0%)</option><option value='0.2|Estoril: dokladnie 5 goli'>Estoril dokladnie 5 goli (0.2%)</option><option value='24.8|Rozne przedzial 0-7'>Rozne przedzial 0-7 (24.8%)</option><option value='37.2|Rozne przedzial 8-10'>Rozne przedzial 8-10 (37.2%)</option><option value='38.0|Rozne przedzial 11+'>Rozne przedzial 11+ (38.0%)</option><option value='19.7|Kartki przedzial 0-2'>Kartki przedzial 0-2 (19.7%)</option><option value='37.3|Kartki przedzial 3-4'>Kartki przedzial 3-4 (37.3%)</option><option value='43.0|Kartki przedzial 5+'>Kartki przedzial 5+ (43.0%)</option><option value='70.7|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (70.7%)</option><option value='68.3|Sporting CP faule: Over 10.5'>Sporting CP faule Ov 10.5 (68.3%)</option><option value='65.3|Estoril faule: Over 10.5'>Estoril faule Ov 10.5 (65.3%)</option><option value='82.1|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (82.1%)</option><option value='87.4|Sporting CP strzaly celne: Over 3.5'>Sporting CP strzaly celne Ov 3.5 (87.4%)</option><option value='60.5|Estoril strzaly celne: Over 3.5'>Estoril strzaly celne Ov 3.5 (60.5%)</option><option value='82.6|Luis Suárez: 1+ strzal celny'>Luis Suárez: 1+ strzal celny (82.6%)</option><option value='83.5|Luis Suárez: 2+ strzaly ogolnie'>Luis Suárez: 2+ strzaly (83.5%)</option><option value='63.2|Flávio Gonçalves: 1+ strzal celny'>Flávio Gonçalves: 1+ strzal celny (63.2%)</option><option value='49.7|Flávio Gonçalves: 2+ strzaly ogolnie'>Flávio Gonçalves: 2+ strzaly (49.7%)</option><option value='56.4|Geny Catamo: 1+ strzal celny'>Geny Catamo: 1+ strzal celny (56.4%)</option><option value='49.7|Geny Catamo: 2+ strzaly ogolnie'>Geny Catamo: 2+ strzaly (49.7%)</option><option value='86.5|Fotis Ioannidis: 1+ strzal celny'>Fotis Ioannidis: 1+ strzal celny (86.5%)</option><option value='90.8|Fotis Ioannidis: 2+ strzaly ogolnie'>Fotis Ioannidis: 2+ strzaly (90.8%)</option><option value='63.2|Yanis Begraoui: 1+ strzal celny'>Yanis Begraoui: 1+ strzal celny (63.2%)</option><option value='67.6|Yanis Begraoui: 2+ strzaly ogolnie'>Yanis Begraoui: 2+ strzaly (67.6%)</option><option value='69.9|André Lacximicant: 1+ strzal celny'>André Lacximicant: 1+ strzal celny (69.9%)</option><option value='53.7|André Lacximicant: 2+ strzaly ogolnie'>André Lacximicant: 2+ strzaly (53.7%)</option><option value='39.3|João Carvalho: 1+ strzal celny'>João Carvalho: 1+ strzal celny (39.3%)</option><option value='44.2|João Carvalho: 2+ strzaly ogolnie'>João Carvalho: 2+ strzaly (44.2%)</option><option value='63.2|Jordan Holsgrove: 1+ strzal celny'>Jordan Holsgrove: 1+ strzal celny (63.2%)</option><option value='71.3|Jordan Holsgrove: 2+ strzaly ogolnie'>Jordan Holsgrove: 2+ strzaly (71.3%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-659953' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(659953)'></span>
+        <span id='wynik-659953' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(659953, 'Sporting CP vs Estoril')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>51.2%</b> | NIE: <b>48.8%</b></td><td>Top DW: <b>2:0</b> (11.1%) | <b>1:1</b> (10.9%) | <b>1:0</b> (10.6%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>40.0%</b> | X: <b>23.7%</b> | 2: <b>36.3%</b></td><td>H(1:0): 1: <b>85.7%</b> | X: <b>9.9%</b> | 2: <b>4.4%</b></td></tr>
+            <tr><td>Gole (0-5) Sporting CP</td><td colspan='2' style='font-size:12px;'>0g:<b>12.4%</b> 1g:<b>25.9%</b> 2g:<b>27.0%</b> 3g:<b>18.8%</b> 4g:<b>9.8%</b> 5g:<b>4.1%</b></td></tr>
+            <tr><td>Gole (0-5) Estoril</td><td colspan='2' style='font-size:12px;'>0g:<b>41.9%</b> 1g:<b>36.4%</b> 2g:<b>15.9%</b> 3g:<b>4.6%</b> 4g:<b>1.0%</b> 5g:<b>0.2%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>5.2</b> vs <b>4.5</b></td><td>0-7: <b>24.8%</b> | 8-10: <b>37.2%</b> | 11+: <b>38.0%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>2.2</b> vs <b>2.1</b></td><td>0-2: <b>19.7%</b> | 3-4: <b>37.3%</b> | 5+: <b>43.0%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>12.3</b> vs <b>12.0</b></td><td>Mecz Ov 21.5: <b>70.7%</b> | Sporting CP Ov 10.5: <b>68.3%</b> | Estoril Ov 10.5: <b>65.3%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>82.1%</b> | Sporting CP Ov 3.5: <b>87.4%</b> | Estoril Ov 3.5: <b>60.5%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Luis Suárez</b>: 1+ celny (<b>82.6%</b>) | 2+ strzaly (<b>83.5%</b>)</div><div><b>Flávio Gonçalves</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>49.7%</b>)</div><div><b>Geny Catamo</b>: 1+ celny (<b>56.4%</b>) | 2+ strzaly (<b>49.7%</b>)</div><div><b>Fotis Ioannidis</b>: 1+ celny (<b>86.5%</b>) | 2+ strzaly (<b>90.8%</b>)</div></td><td style='font-size:12px;'><div><b>Yanis Begraoui</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>67.6%</b>)</div><div><b>André Lacximicant</b>: 1+ celny (<b>69.9%</b>) | 2+ strzaly (<b>53.7%</b>)</div><div><b>João Carvalho</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>44.2%</b>)</div><div><b>Jordan Holsgrove</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>71.3%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Sporting CP (ost. 5):</small><div class='badges'><span class='badge win'>W 2:0 vs CDN</span><span class='badge win'>W 4:0 vs RAFC</span><span class='badge win'>W 3:1 vs ALV</span><span class='badge win'>W 3:2 vs VSC</span><span class='badge draw'>R 2:2 vs EST</span></div></div><div><small>Estoril (ost. 5):</small><div class='badges'><span class='badge draw'>R 0:0 vs FCA</span><span class='badge loss'>P 1:2 vs SLB</span><span class='badge loss'>P 0:2 vs RAFC</span><span class='badge loss'>P 0:2 vs CDN</span><span class='badge draw'>R 1:1 vs FCF</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>1X (Sporting CP lub X)</b> (85.8%) &nbsp;+&nbsp; <b>Mecz Over 1.5 Gola</b> (79.5%) &nbsp;+&nbsp; <b>Faule w meczu Over 21.5</b> (70.7%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Sporting CP vs Estoril", "typ": "1X (Sporting CP lub X)", "kurs": 1.35, "szansa": 85.8}, {"mecz": "Sporting CP vs Estoril", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 79.5}, {"mecz": "Sporting CP vs Estoril", "typ": "Faule w meczu Over 21.5", "kurs": 1.75, "szansa": 70.7}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>79.5%</b> | Ov 2.5 G: <b>56.8%</b></span>
+            <a href='https://superbet.plSporting' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div><div class='card ' data-search='greek super league olympiacos aek athens ' data-vb='0' data-sklad='0' data-pewniak='0'>
+        <div class='match-header'><div><span class='league-badge'>Greek Super League</span><span>23.12.2026 godz. 19:00</span><span class='h2h-tag'>Brak H2H</span></div><span class='verdict'>Model: <b>1 (Olympiacos - 38.5%)</b></span></div>
+        
+        <div class='teams-row'>
+            <div class='team'><div class='team-name'>Olympiacos</div><div class='team-record'>11-2-1 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 123 dni</span></div><div class='team-prob'>38.5%</div></div>
+            <div class='draw-box'><div class='draw-lbl'>REMIS</div><div class='draw-prob'>32.4%</div></div>
+            <div class='team'><div class='team-name'>AEK Athens</div><div class='team-record'>10-3-1 | Proba: 14 m.</div><div><span class='tag-ok'>Odpoczynek: 123 dni</span></div><div class='team-prob'>29.1%</div></div>
+        </div>
+        <div class='progress-bar'><div class='p-home' style='width:38.5%;'></div><div class='p-draw' style='width:32.4%;'></div><div class='p-away' style='width:29.1%;'></div></div>
+        <div class='market-box' style='color:#94a3b8;'>Brak kursow 1X2 w API. Wybierz dowolny rynek z listy ponizej i wpisz kurs z Superbet:</div>
+    <div style='background:#0f172a;border:1px dashed #475569;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;'>
+        <b style='color:#38bdf8;'>Sprawdz kurs z Superbet (Wszystkie rynki):</b>
+        <select id='sel-813443' style='background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;max-width:310px;' onchange='sprawdzVB(813443)'><option value='38.5|Olympiacos wygra (1)'>1 - Olympiacos wygra (38.5%)</option><option value='32.4|Remis (X)'>X - Remis (32.4%)</option><option value='29.1|AEK Athens wygra (2)'>2 - AEK Athens wygra (29.1%)</option><option value='70.9|1X (Olympiacos lub X)'>1X - Olympiacos lub Remis (70.9%)</option><option value='61.5|X2 (AEK Athens lub X)'>X2 - AEK Athens lub Remis (61.5%)</option><option value='16.3|Handicap (0:1) Typ 1'>Handicap (0:1) Typ 1 (16.3%)</option><option value='22.1|Handicap (0:1) Typ X'>Handicap (0:1) Typ X (22.1%)</option><option value='61.6|Handicap (0:1) Typ 2'>Handicap (0:1) Typ 2 (61.6%)</option><option value='70.8|Handicap (1:0) Typ 1'>Handicap (1:0) Typ 1 (70.8%)</option><option value='18.5|Handicap (1:0) Typ X'>Handicap (1:0) Typ X (18.5%)</option><option value='10.7|Handicap (1:0) Typ 2'>Handicap (1:0) Typ 2 (10.7%)</option><option value='43.5|BTTS: TAK'>BTTS: Obie strzela TAK (43.5%)</option><option value='56.5|BTTS: NIE'>BTTS: Obie strzela NIE (56.5%)</option><option value='15.1|Dokladny wynik 1:1'>Dokladny wynik: 1:1 (15.1%)</option><option value='13.2|Dokladny wynik 0:0'>Dokladny wynik: 0:0 (13.2%)</option><option value='13.0|Dokladny wynik 1:0'>Dokladny wynik: 1:0 (13.0%)</option><option value='10.9|Dokladny wynik 0:1'>Dokladny wynik: 0:1 (10.9%)</option><option value='7.6|Dokladny wynik 2:0'>Dokladny wynik: 2:0 (7.6%)</option><option value='31.0|Olympiacos: dokladnie 0 goli'>Olympiacos dokladnie 0 goli (31.0%)</option><option value='36.3|Olympiacos: dokladnie 1 goli'>Olympiacos dokladnie 1 goli (36.3%)</option><option value='21.2|Olympiacos: dokladnie 2 goli'>Olympiacos dokladnie 2 goli (21.2%)</option><option value='8.3|Olympiacos: dokladnie 3 goli'>Olympiacos dokladnie 3 goli (8.3%)</option><option value='2.4|Olympiacos: dokladnie 4 goli'>Olympiacos dokladnie 4 goli (2.4%)</option><option value='0.6|Olympiacos: dokladnie 5 goli'>Olympiacos dokladnie 5 goli (0.6%)</option><option value='37.5|AEK Athens: dokladnie 0 goli'>AEK Athens dokladnie 0 goli (37.5%)</option><option value='36.8|AEK Athens: dokladnie 1 goli'>AEK Athens dokladnie 1 goli (36.8%)</option><option value='18.0|AEK Athens: dokladnie 2 goli'>AEK Athens dokladnie 2 goli (18.0%)</option><option value='5.9|AEK Athens: dokladnie 3 goli'>AEK Athens dokladnie 3 goli (5.9%)</option><option value='1.4|AEK Athens: dokladnie 4 goli'>AEK Athens dokladnie 4 goli (1.4%)</option><option value='0.3|AEK Athens: dokladnie 5 goli'>AEK Athens dokladnie 5 goli (0.3%)</option><option value='6.6|Rozne przedzial 0-7'>Rozne przedzial 0-7 (6.6%)</option><option value='22.1|Rozne przedzial 8-10'>Rozne przedzial 8-10 (22.1%)</option><option value='71.3|Rozne przedzial 11+'>Rozne przedzial 11+ (71.3%)</option><option value='18.5|Kartki przedzial 0-2'>Kartki przedzial 0-2 (18.5%)</option><option value='36.6|Kartki przedzial 3-4'>Kartki przedzial 3-4 (36.6%)</option><option value='44.9|Kartki przedzial 5+'>Kartki przedzial 5+ (44.9%)</option><option value='95.4|Faule mecz: Over 21.5'>Mecz faule Ov 21.5 (95.4%)</option><option value='91.2|Olympiacos faule: Over 10.5'>Olympiacos faule Ov 10.5 (91.2%)</option><option value='87.1|AEK Athens faule: Over 10.5'>AEK Athens faule Ov 10.5 (87.1%)</option><option value='81.4|Strzaly celne mecz: Over 7.5'>Mecz strzaly celne Ov 7.5 (81.4%)</option><option value='73.5|Olympiacos strzaly celne: Over 3.5'>Olympiacos strzaly celne Ov 3.5 (73.5%)</option><option value='78.7|AEK Athens strzaly celne: Over 3.5'>AEK Athens strzaly celne Ov 3.5 (78.7%)</option><option value='69.9|Jota Silva: 1+ strzal celny'>Jota Silva: 1+ strzal celny (69.9%)</option><option value='80.1|Jota Silva: 2+ strzaly ogolnie'>Jota Silva: 2+ strzaly (80.1%)</option><option value='81.2|Ayoub El Kaabi: 1+ strzal celny'>Ayoub El Kaabi: 1+ strzal celny (81.2%)</option><option value='88.1|Ayoub El Kaabi: 2+ strzaly ogolnie'>Ayoub El Kaabi: 2+ strzaly (88.1%)</option><option value='33.0|Chiquinho: 1+ strzal celny'>Chiquinho: 1+ strzal celny (33.0%)</option><option value='33.7|Chiquinho: 2+ strzaly ogolnie'>Chiquinho: 2+ strzaly (33.7%)</option><option value='33.0|Panagiotis Retsos: 1+ strzal celny'>Panagiotis Retsos: 1+ strzal celny (33.0%)</option><option value='26.4|Panagiotis Retsos: 2+ strzaly ogolnie'>Panagiotis Retsos: 2+ strzaly (26.4%)</option><option value='63.2|Luka Jovic: 1+ strzal celny'>Luka Jovic: 1+ strzal celny (63.2%)</option><option value='67.6|Luka Jovic: 2+ strzaly ogolnie'>Luka Jovic: 2+ strzaly (67.6%)</option><option value='73.6|Barnabás Varga: 1+ strzal celny'>Barnabás Varga: 1+ strzal celny (73.6%)</option><option value='49.7|Barnabás Varga: 2+ strzaly ogolnie'>Barnabás Varga: 2+ strzaly (49.7%)</option><option value='39.3|Razvan Marin: 1+ strzal celny'>Razvan Marin: 1+ strzal celny (39.3%)</option><option value='20.2|Razvan Marin: 2+ strzaly ogolnie'>Razvan Marin: 2+ strzaly (20.2%)</option><option value='33.0|Lazaros Rota: 1+ strzal celny'>Lazaros Rota: 1+ strzal celny (33.0%)</option><option value='26.4|Lazaros Rota: 2+ strzaly ogolnie'>Lazaros Rota: 2+ strzaly (26.4%)</option></select>
+        <span>Kurs: <input type='number' id='kurs-813443' step='0.05' placeholder='np. 1.85' style='width:65px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:4px;padding:4px;' oninput='sprawdzVB(813443)'></span>
+        <span id='wynik-813443' style='font-weight:bold;color:#94a3b8;'>Wpisz kurs, aby policzyc EV</span>
+        <button class='btn-add' style='padding:4px 8px;' onclick="dodajZKalkulatora(813443, 'Olympiacos vs AEK Athens')">+ Na kupon</button>
+    </div>
+    
+        <table class='comp-tbl'>
+            <tr><th>Rynek / Statystyka</th><th colspan='2'>Wyliczenia modelu PRO (Poisson)</th></tr>
+            <tr><td>BTTS &amp; Dokladny wynik</td><td>BTTS: TAK: <b>43.5%</b> | NIE: <b>56.5%</b></td><td>Top DW: <b>1:1</b> (15.1%) | <b>0:0</b> (13.2%) | <b>1:0</b> (13.0%)</td></tr>
+            <tr><td>Handicap 3-drogowy 1X2</td><td>H(0:1): 1: <b>16.3%</b> | X: <b>22.1%</b> | 2: <b>61.6%</b></td><td>H(1:0): 1: <b>70.8%</b> | X: <b>18.5%</b> | 2: <b>10.7%</b></td></tr>
+            <tr><td>Gole (0-5) Olympiacos</td><td colspan='2' style='font-size:12px;'>0g:<b>31.0%</b> 1g:<b>36.3%</b> 2g:<b>21.2%</b> 3g:<b>8.3%</b> 4g:<b>2.4%</b> 5g:<b>0.6%</b></td></tr>
+            <tr><td>Gole (0-5) AEK Athens</td><td colspan='2' style='font-size:12px;'>0g:<b>37.5%</b> 1g:<b>36.8%</b> 2g:<b>18.0%</b> 3g:<b>5.9%</b> 4g:<b>1.4%</b> 5g:<b>0.3%</b></td></tr>
+            <tr><td>Rzuty rozne (przedzialy)</td><td>Sr: <b>8.0</b> vs <b>4.6</b></td><td>0-7: <b>6.6%</b> | 8-10: <b>22.1%</b> | 11+: <b>71.3%</b></td></tr>
+            <tr><td>Zolte kartki (przedzialy)</td><td>Sr: <b>2.4</b> vs <b>2.0</b></td><td>0-2: <b>18.5%</b> | 3-4: <b>36.6%</b> | 5+: <b>44.9%</b></td></tr>
+            <tr><td>Faule (mecz i druzyny)</td><td>Sr: <b>15.7</b> vs <b>14.8</b></td><td>Mecz Ov 21.5: <b>95.4%</b> | Olympiacos Ov 10.5: <b>91.2%</b> | AEK Athens Ov 10.5: <b>87.1%</b></td></tr>
+            <tr><td>Celne strzaly (mecz/druzyny)</td><td colspan='2'>Mecz Ov 7.5: <b>81.4%</b> | Olympiacos Ov 3.5: <b>73.5%</b> | AEK Athens Ov 3.5: <b>78.7%</b></td></tr>
+            <tr><td>Zawodnicy (strzaly / celne)</td><td style='font-size:12px;'><div><b>Jota Silva</b>: 1+ celny (<b>69.9%</b>) | 2+ strzaly (<b>80.1%</b>)</div><div><b>Ayoub El Kaabi</b>: 1+ celny (<b>81.2%</b>) | 2+ strzaly (<b>88.1%</b>)</div><div><b>Chiquinho</b>: 1+ celny (<b>33.0%</b>) | 2+ strzaly (<b>33.7%</b>)</div><div><b>Panagiotis Retsos</b>: 1+ celny (<b>33.0%</b>) | 2+ strzaly (<b>26.4%</b>)</div></td><td style='font-size:12px;'><div><b>Luka Jovic</b>: 1+ celny (<b>63.2%</b>) | 2+ strzaly (<b>67.6%</b>)</div><div><b>Barnabás Varga</b>: 1+ celny (<b>73.6%</b>) | 2+ strzaly (<b>49.7%</b>)</div><div><b>Razvan Marin</b>: 1+ celny (<b>39.3%</b>) | 2+ strzaly (<b>20.2%</b>)</div><div><b>Lazaros Rota</b>: 1+ celny (<b>33.0%</b>) | 2+ strzaly (<b>26.4%</b>)</div></td></tr>
+        </table>
+        <div class='form-row'><div><small>Olympiacos (ost. 5):</small><div class='badges'><span class='badge win'>W 1:0 vs LEV</span><span class='badge loss'>P 0:1 vs OFI</span><span class='badge draw'>R 1:1 vs VOL</span><span class='badge win'>W 1:0 vs AST</span><span class='badge win'>W 1:0 vs ATRO</span></div></div><div><small>AEK Athens (ost. 5):</small><div class='badges'><span class='badge win'>W 2:1 vs VOL</span><span class='badge draw'>R 1:1 vs AST</span><span class='badge win'>W 5:0 vs ARI</span><span class='badge draw'>R 1:1 vs KIF</span><span class='badge win'>W 4:0 vs IRAK</span></div></div></div>
+        
+    <div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:10px 12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;'>
+        <div><b style='color:#10b981;'>Propozycja kuponu na ten mecz:</b> <b>Faule w meczu Over 21.5</b> (95.4%) &nbsp;+&nbsp; <b>1X (Olympiacos lub X)</b> (70.9%) &nbsp;+&nbsp; <b>Mecz Over 1.5 Gola</b> (63.3%)</div>
+        <button class='btn-add' onclick='dodajPakiet([{"mecz": "Olympiacos vs AEK Athens", "typ": "Faule w meczu Over 21.5", "kurs": 1.75, "szansa": 95.4}, {"mecz": "Olympiacos vs AEK Athens", "typ": "1X (Olympiacos lub X)", "kurs": 1.35, "szansa": 70.9}, {"mecz": "Olympiacos vs AEK Athens", "typ": "Mecz Over 1.5 Gola", "kurs": 1.3, "szansa": 63.3}])'>+ Wrzuć propozycje na kupon</button>
+    </div>
+    
+        <div class='card-footer' style='margin-top:10px;'>
+            <span style='font-size:12px;color:#94a3b8;'>Ov 1.5 G: <b>63.3%</b> | Ov 2.5 G: <b>36.4%</b></span>
+            <a href='https://superbet.plOlympiacos' target='_blank' class='btn-superbet'>Sprawdz na Superbet &nearr;</a>
+        </div>
+    </div>
+        </div>
+        <div>
+            <div class='coupon-panel'>
+                <h3 style='margin-top:0;color:#38bdf8;'>Proponowany Kupon Dnia</h3>
+                <div id='kupon-lista'></div>
+                <div style='margin-top:10px;display:flex;justify-content:space-between;font-size:12px;'>
+                    <span>Stawka: <input type='number' id='stawka-input' class='coupon-input' value='50' onchange='renderujKupon()'></span>
+                    <span>Budzet startowy: <input type='number' id='bankroll-input' class='coupon-input' value='1000' onchange='renderujKupon();renderujHistorie();'></span>
+                </div>
+                <div id='kupon-podsumowanie'></div>
+            </div>
+            <div class='card' style='margin-top:20px;border:1px solid #10b981;'>
+                <h3 style='margin-top:0;color:#10b981;'>Dziennik Kuponow & Wykres Budzetu</h3>
+                <div id='statystyki-budzetu' style='font-size:13px;margin-bottom:12px;'></div>
+                <canvas id='wykresBudzetu' height='150' style='margin-bottom:15px;'></canvas>
+                <div id='lista-historii'></div>
+            </div>
+        </div>
+    </div><script>
+    let kupon = [];
+    let filtrTryb = 'wszystkie';
+    let wykresBudzetu = null;
+
+    function ustawFiltr(tryb){
+        filtrTryb = (filtrTryb === tryb) ? 'wszystkie' : tryb;
+        ['vb', 'sklad', 'pewniak'].forEach(t => {
+            let b = document.getElementById('btn-' + t);
+            if(b) b.style.background = (filtrTryb === t) ? '#0284c7' : '#334155';
+        });
+        filtruj();
+    }
+    function filtruj(){
+        let q = document.getElementById('szukaj').value.toLowerCase();
+        document.querySelectorAll('.card').forEach(c => {
+            let okTekst = c.dataset.search.includes(q);
+            let okTryb = true;
+            if(filtrTryb === 'vb') okTryb = (c.dataset.vb === '1');
+            if(filtrTryb === 'sklad') okTryb = (c.dataset.sklad === '1');
+            if(filtrTryb === 'pewniak') okTryb = (c.dataset.pewniak === '1');
+            c.style.display = (okTekst && okTryb) ? 'block' : 'none';
+        });
+    }
+    function sprawdzVB(uid){
+        let val = document.getElementById('sel-' + uid).value.split('|');
+        let sz = parseFloat(val[0]), kr = parseFloat(document.getElementById('kurs-' + uid).value);
+        let out = document.getElementById('wynik-' + uid);
+        if(!kr || kr <= 1.0){ out.innerHTML = "Wpisz kurs"; out.style.color = "#94a3b8"; return; }
+        let ev = ((sz / 100.0) * kr * 0.88 - 1) * 100;
+        let minK = (1 / ((sz / 100.0) * 0.88)).toFixed(2);
+        out.innerHTML = ev > 0 ? `VALUEBET! +${ev.toFixed(1)}% (Min: @${minK})` : `Brak value (${ev.toFixed(1)}% | Min: @${minK})`;
+        out.style.color = ev > 0 ? "#10b981" : "#ef4444";
+    }
+    function dodajZKalkulatora(uid, mecz){
+        let val = document.getElementById('sel-' + uid).value.split('|');
+        let kr = parseFloat(document.getElementById('kurs-' + uid).value) || 1.85;
+        dodajDoKuponu(mecz, val[1], kr, parseFloat(val[0]));
+    }
+    function dodajDoKuponu(mecz, typ, kurs, szansa){ kupon.push({mecz, typ, kurs, szansa}); renderujKupon(); }
+    function dodajPakiet(lista){ lista.forEach(p => kupon.push(p)); renderujKupon(); }
+    function usunZKuponu(idx){ kupon.splice(idx, 1); renderujKupon(); }
+    function zmienKurs(idx, nowy){ kupon[idx].kurs = parseFloat(nowy) || 1.01; renderujKupon(); }
+
+    function renderujKupon(){
+        const lista = document.getElementById('kupon-lista');
+        const pod = document.getElementById('kupon-podsumowanie');
+        if(kupon.length === 0){ lista.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>Kupon jest pusty.</p>"; pod.innerHTML = ""; return; }
+        let ako = 1.0, szL = 1.0, html = "";
+        kupon.forEach((p, idx) => {
+            ako *= p.kurs; szL *= (p.szansa / 100.0);
+            let ev = ((p.szansa / 100.0) * p.kurs * 0.88 - 1) * 100;
+            html += `<div class='coupon-item'><div style='display:flex;justify-content:space-between;'><b>${p.mecz}</b><span style='color:#ef4444;cursor:pointer;' onclick='usunZKuponu(${idx})'>X</span></div><div style='color:#38bdf8;'>${p.typ} (${p.szansa}%)</div><div>Kurs: <input type='number' step='0.05' class='coupon-input' value='${p.kurs}' onchange='zmienKurs(${idx}, this.value)'> <span style='color:${ev>0?"#10b981":"#94a3b8"};'>EV: ${ev.toFixed(1)}%</span></div></div>`;
+        });
+        lista.innerHTML = html;
+        let st = parseFloat(document.getElementById('stawka-input').value) || 50;
+        let bank = parseFloat(document.getElementById('bankroll-input').value) || 1000;
+        let wyg = st * ako * 0.88;
+        let evAko = (szL * ako * 0.88 - 1) * 100;
+        let kNetto = ako * 0.88;
+        let kelly = kNetto > 1 ? (((szL * kNetto - 1) / (kNetto - 1)) * 0.25 * bank) : 0;
+        let kellyTxt = kelly > 0 ? `<b style='color:#10b981;'>${kelly.toFixed(0)} PLN</b> (0.25 Kelly)` : "<span style='color:#ef4444;'>0 PLN (Brak EV)</span>";
+        pod.innerHTML = `<div style='border-top:1px solid #334155;padding-top:10px;margin-top:8px;font-size:13px;'><div>AKO: <b>${ako.toFixed(2)}</b> | Szansa: <b>${(szL*100).toFixed(1)}%</b></div><div>EV (podatek 12%): <b style='color:${evAko>0?"#10b981":"#f59e0b"};'>${evAko.toFixed(1)}%</b></div><div>Sugerowana stawka: ${kellyTxt}</div><div style='background:#064e3b;color:#6ee7b7;padding:8px;border-radius:6px;margin-top:8px;text-align:center;font-size:15px;'>Wygrana: <b>${wyg.toFixed(2)} PLN</b></div><button class='btn-add' style='width:100%;margin-top:8px;padding:8px;' onclick='zapiszWDzienniku()'>Zapisz kupon do Dziennika i Budzetu</button></div>`;
+    }
+
+    
+    function pobierzHistorie(){ return JSON.parse(localStorage.getItem('vb_historia') || '[]'); }
+    function zapiszHistorie(h){ localStorage.setItem('vb_historia', JSON.stringify(h)); renderujHistorie(); }
+
+    function zapiszWDzienniku(){
+        if(kupon.length === 0) return;
+        let ako = 1.0;
+        let opisy = kupon.map(p => { ako *= p.kurs; return `${p.mecz} (${p.typ} @${p.kurs})`; });
+        let st = parseFloat(document.getElementById('stawka-input').value) || 50;
+        let h = pobierzHistorie();
+        h.push({ id: Date.now(), data: new Date().toLocaleString('pl-PL'), opis: opisy.join(' + '), ako: parseFloat(ako.toFixed(2)), stawka: st, wygrana: parseFloat((st * ako * 0.88).toFixed(2)), status: 'OCZEKUJE' });
+        zapiszHistorie(h);
+        kupon = [];
+        renderujKupon();
+    }
+
+    function rozliczKupon(id, nowyStatus){
+        let h = pobierzHistorie();
+        let poz = h.find(x => x.id === id);
+        if(poz) poz.status = nowyStatus;
+        zapiszHistorie(h);
+    }
+
+    function usunZHistorii(id){
+        zapiszHistorie(pobierzHistorie().filter(x => x.id !== id));
+    }
+
+    function wykryjKategorie(opis){
+        let t = opis.toLowerCase();
+        if(t.includes('kartk') || t.includes('faul')) return 'Kartki i Faule';
+        if(t.includes('rozn')) return 'Rzuty Rozne';
+        if(t.includes('gol') || t.includes('btts') || t.includes('dokladny')) return 'Bramki / BTTS';
+        if(t.includes('strzal')) return 'Strzaly / Zawodnicy';
+        return '1X2 / Podwojna Szansa';
+    }
+
+    function renderujHistorie(){
+        let h = pobierzHistorie();
+        let startBudzet = parseFloat(document.getElementById('bankroll-input').value) || 1000;
+        let aktualny = startBudzet, obrot = 0, zyskNetto = 0, trafione = 0, rozliczone = 0;
+        let etykiety = ['Start'], wartosci = [startBudzet];
+        let rynkiStat = {};
+        let html = "";
+
+        h.forEach((p, i) => {
+            let kolor = p.status === 'WYGRANY' ? '#10b981' : (p.status === 'PRZEGRANY' ? '#ef4444' : '#f59e0b');
+            let kat = wykryjKategorie(p.opis);
+            if(!rynkiStat[kat]) rynkiStat[kat] = {w: 0, r: 0, zysk: 0};
+
+            if(p.status === 'WYGRANY'){
+                let bilans = p.wygrana - p.stawka;
+                aktualny += bilans; zyskNetto += bilans; obrot += p.stawka; trafione++; rozliczone++;
+                rynkiStat[kat].w++; rynkiStat[kat].r++; rynkiStat[kat].zysk += bilans;
+                etykiety.push(`#${i+1}`); wartosci.push(parseFloat(aktualny.toFixed(2)));
+            } else if(p.status === 'PRZEGRANY'){
+                aktualny -= p.stawka; zyskNetto -= p.stawka; obrot += p.stawka; rozliczone++;
+                rynkiStat[kat].r++; rynkiStat[kat].zysk -= p.stawka;
+                etykiety.push(`#${i+1}`); wartosci.push(parseFloat(aktualny.toFixed(2)));
+            }
+            html = `<div style='background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid ${kolor};font-size:12px;'>
+                <div style='display:flex;justify-content:space-between;'><b>${p.data} | AKO: ${p.ako} | Stawka: ${p.stawka} PLN</b><span style='color:#94a3b8;cursor:pointer;' onclick='usunZHistorii(${p.id})'>Usun</span></div>
+                <div style='margin:4px 0;color:#cbd5e1;'>${p.opis}</div>
+                <div style='display:flex;justify-content:space-between;align-items:center;margin-top:6px;'>
+                    <span>Status: <b style='color:${kolor};'>${p.status}</b> (Wygrana: ${p.wygrana} PLN)</span>
+                    <div>
+                        <button class='btn-add' style='padding:3px 8px;font-size:11px;' onclick="rozliczKupon(${p.id}, 'WYGRANY')">Wygrany</button>
+                        <button class='btn-add' style='background:#ef4444;color:#fff;padding:3px 8px;font-size:11px;' onclick="rozliczKupon(${p.id}, 'PRZEGRANY')">Przegrany</button>
+                    </div>
+                </div>
+            </div>` + html;
+        });
+
+        let audytHtml = "<table class='comp-tbl' style='margin-top:10px;font-size:11px;'><tr><th>Rynek</th><th>Trafienia</th><th>Bilans</th></tr>";
+        Object.keys(rynkiStat).forEach(k => {
+            let s = rynkiStat[k];
+            if(s.r > 0){
+                let pct = ((s.w / s.r) * 100).toFixed(0);
+                let col = s.zysk >= 0 ? '#10b981' : '#ef4444';
+                audytHtml += `<tr><td>${k}</td><td><b>${pct}%</b> (${s.w}/${s.r})</td><td style='color:${col};'><b>${s.zysk>=0?'+':''}${s.zysk.toFixed(1)} PLN</b></td></tr>`;
+            }
+        });
+        audytHtml += "</table>";
+
+        let yieldPct = obrot > 0 ? ((zyskNetto / obrot) * 100).toFixed(1) : "0.0";
+        let skutPct = rozliczone > 0 ? ((trafione / rozliczone) * 100).toFixed(0) : "0";
+        document.getElementById('statystyki-budzetu').innerHTML = `Budzet: <b style='color:#10b981;font-size:16px;'>${aktualny.toFixed(2)} PLN</b> | Zysk: <b style='color:${zyskNetto>=0?"#10b981":"#ef4444"};'>${zyskNetto>=0?"+":""}${zyskNetto.toFixed(2)} PLN</b> | Yield: <b>${yieldPct}%</b> | Skutecznosc: <b>${skutPct}%</b> (${trafione}/${rozliczone})${rozliczone > 0 ? audytHtml : ''}`;
+        document.getElementById('lista-historii').innerHTML = html || "<p style='color:#94a3b8;font-size:12px;'>Brak zapisanych kuponow.</p>";
+
+        const ctx = document.getElementById('wykresBudzetu');
+        if(ctx && typeof Chart !== 'undefined'){
+            if(wykresBudzetu) wykresBudzetu.destroy();
+            wykresBudzetu = new Chart(ctx, {
+                type: 'line',
+                data: { labels: etykiety, datasets: [{ label: 'Budzet (PLN)', data: wartosci, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', tension: 0.25, fill: true }] },
+                options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#94a3b8' } }, x: { ticks: { color: '#94a3b8' } } } }
+            });
+        }
+    }
+    
+
+    window.onload = function(){ renderujKupon(); renderujHistorie(); };
+    </script></body></html>
