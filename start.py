@@ -1,3 +1,4 @@
+
 import os
 import webbrowser
 import requests
@@ -10,6 +11,8 @@ from pobieranie import (
 )
 from szablon_strony import generuj_pelny_html
 from powiadomienia import wyslij_alerty_na_telefon
+from nba_silnik import pobierz_i_zbuduj_nba
+
 def analizuj_lige_dzien(args):
     kod, data_str = args
     wyniki_ligi, vb_ligi = [], []
@@ -71,15 +74,14 @@ def analizuj_lige_dzien(args):
                 "werdykt": werd, "has_vb": has_vb, "best_ev": best_ev,
                 "sort_dt": dt_pl.timestamp() if dt_pl else 9999999999
             })
-    except Exception as e:
-        print("BLAD:", e)
+    except Exception:
+        pass
     return wyniki_ligi, vb_ligi
 
 def uruchom():
     dzis = datetime.now(STREFACZASOWA_PL)
     dni = [(dzis + timedelta(days=i)).strftime("%Y%m%d") for i in range(3)]
     analizy, auto_kupon, widziane_id = [], [], set()
-    print(f"Pobieranie meczow PRO na 3 dni ({', '.join(dni)})...")
 
     zadania = [(kod, d) for kod in WSZYSTKIE_KODY_LIG for d in dni]
     with ThreadPoolExecutor(max_workers=15) as pool:
@@ -91,12 +93,15 @@ def uruchom():
             auto_kupon.extend(vb_ligi)
 
     analizy.sort(key=lambda x: (-int(x["has_vb"]), -x["best_ev"], x["sort_dt"]))
-    html = generuj_pelny_html(dzis.strftime("%d.%m.%Y %H:%M"), analizy, auto_kupon[:3])
-    wyslij_alerty_na_telefon(analizy)
+    nba_html, alerty_nba, ile_nba = pobierz_i_zbuduj_nba(dzis)
+    html = generuj_pelny_html(dzis.strftime("%d.%m.%Y %H:%M"), analizy, auto_kupon[:3], nba_html, ile_nba)
+    wyslij_alerty_na_telefon(analizy + alerty_nba)
+
     sciezka = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
     with open(sciezka, "w", encoding="utf-8") as f:
         f.write(html)
     if os.name == "nt":
         webbrowser.open("file://" + os.path.realpath(sciezka))
+
 if __name__ == "__main__":
     uruchom()
