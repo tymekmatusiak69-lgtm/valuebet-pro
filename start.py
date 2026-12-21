@@ -92,7 +92,7 @@ def uruchom():
 
     analizy.sort(key=lambda x: (-int(x["has_vb"]), -x["best_ev"], x["sort_dt"]))
     html = generuj_pelny_html(dzis.strftime("%d.%m.%Y %H:%M"), analizy, auto_kupon[:3])
-     wyslij_alerty_na_telefon(analizy)
+    wyslij_alerty_na_telefon(analizy)
     sciezka = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
     with open(sciezka, "w", encoding="utf-8") as f:
         f.write(html)
