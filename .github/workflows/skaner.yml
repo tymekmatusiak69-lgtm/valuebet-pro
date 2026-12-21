@@ -1,0 +1,25 @@
+name: Skaner Valuebet PRO
+on:
+  schedule:
+    - cron: '*/45 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  skanuj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python start.py
+      - run: |
+          git config user.name "Bot PRO"
+          git config user.email "bot@https://github.com"
+          git add index.html wyslane_alerty.json || true
+          git commit -m "Aktualizacja raportu" || exit 0
+          git push
