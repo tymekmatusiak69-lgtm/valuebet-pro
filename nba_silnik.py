@@ -180,7 +180,7 @@ def pobierz_i_zbuduj_nba(dzis_dt):
                     f"<option value='{p_under}|NBA Under {linia_ou}'>Under {linia_ou} pkt ({p_under}%)</option>"
                 )
 
- k1_v, k2_v = k1 or 1.85, k2 or 1.85
+                k1_v, k2_v = k1 or 1.85, k2 or 1.85
                 nag = f"<div class='match-header'><div><span class='league-badge' style='background:#ea580c;'>NBA</span><span>{c_str}</span></div><span class='verdict'>Model PRO: <b>{werd}</b></span></div>"
                 dru = f"<div class='teams-row'><div class='team'><div class='team-name'>{g_naz}</div><div class='team-record'>{bil_g} | {pkt_g} pkt</div><div>{b2b_g}</div><div class='team-prob'>{p1}%</div></div><div class='draw-box'><div class='draw-lbl'>SUMA</div><div class='draw-prob'>{suma_pkt}</div></div><div class='team'><div class='team-name'>{a_naz}</div><div class='team-record'>{bil_a} | {pkt_a} pkt</div><div>{b2b_a}</div><div class='team-prob'>{p2}%</div></div></div>"
                 kal = f"<div class='market-box'><b style='color:#fb923c;'>Superbet NBA:</b> <select id='sel-{uid}' style='background:#1e293b;color:#fff;' onchange='sprawdzVB({uid})'>{opcje}</select> Kurs: <input type='number' id='kurs-{uid}' step='0.05' style='width:60px;background:#1e293b;color:#fff;' oninput='sprawdzVB({uid})'> <span id='wynik-{uid}'></span> <button class='btn-add' onclick='dodajZKalkulatora({uid}, \"{mecz_clean}\")'>+ Kupon</button></div>"
