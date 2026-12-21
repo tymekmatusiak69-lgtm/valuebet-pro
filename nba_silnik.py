@@ -76,7 +76,7 @@ def _pobierz_liderow_nba(team_id):
     except Exception:
         pass
     return " | ".join(out) or "Brak danych liderow"
-    def pobierz_i_zbuduj_nba(dzis_dt):
+def pobierz_i_zbuduj_nba(dzis_dt):
      karty, alerty_nba, licznik = [], [], 0
     dni = [(dzis_dt + timedelta(days=i)).strftime("%Y%m%d") for i in range(3)]
     widziane = set()
