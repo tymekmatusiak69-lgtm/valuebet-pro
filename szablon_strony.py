@@ -2,11 +2,40 @@ import json
 from karta_meczu import zbuduj_karte_meczu
 from skrypty_js import pobierz_js
 
-def generuj_pelny_html(dzis_str, analizy, top3_kupon, nba_html="", ile_nba=0):
+def generuj_pelny_html(dzis_str, analizy, top_kupon, nba_html="", ile_nba=0):
     karty = "".join([zbuduj_karte_meczu(m) for m in analizy]) if analizy else ""
     if not karty and not nba_html:
         karty = "<div class='card'><p style='text-align:center;'>Brak zaplanowanych meczow.</p></div>"
-    js = pobierz_js(json.dumps(top3_kupon, ensure_ascii=False))
+    top_json = json.dumps(top_kupon, ensure_ascii=False)
+    js = pobierz_js(top_json)
+
+    # Ramka Gotowy Kupon Dnia PRO na gorze strony
+    kupon_dnia_html = ""
+    if top_kupon:
+        ako = 1.0
+        szansa_all = 1.0
+        wiersze = []
+        for idx, t in enumerate(top_kupon, 1):
+            ako *= float(t.get("kurs", 1.35))
+            szansa_all *= (float(t.get("szansa", 75.0)) / 100.0)
+            wiersze.append(
+                f"<div style='background:#0f172a;padding:10px;border-radius:8px;margin-bottom:8px;border-left:4px solid #10b981;'>"
+                f"<div style='font-size:12px;color:#94a3b8;'>Zdarzenie #{idx}: <b>{t['mecz']}</b></div>"
+                f"<div style='font-size:14px;font-weight:bold;color:#fff;margin-top:2px;'>{t['typ']} <span style='color:#10b981;'>(@{t['kurs']})</span></div>"
+                f"</div>"
+            )
+        ako_r = round(ako, 2)
+        sz_r = round(szansa_all * 100, 1)
+        top_safe = top_json.replace("'", "")
+        kupon_dnia_html = (
+            f"<div style='background:linear-gradient(135deg,#064e3b,#0f172a);border:2px solid #10b981;border-radius:12px;padding:16px;margin-bottom:20px;'>"
+            f"<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;'>"
+            f"<span style='font-size:16px;font-weight:800;color:#34d399;'>GOTOWY KUPON DNIA (SNAJPER PRO)</span>"
+            f"<span style='background:#10b981;color:#064e3b;padding:3px 10px;border-radius:12px;font-weight:800;font-size:12px;'>AKO: {ako_r} | Szansa: {sz_r}%</span>"
+            f"</div>{''.join(wiersze)}"
+            f"<button class='btn-add' style='width:100%;padding:10px;font-size:14px;' onclick='dodajPakiet({top_safe})'>+ Zaladuj ten kupon do kalkulatora i zapisz</button>"
+            f"</div>"
+        )
 
     css = """
     body{font-family:'Segoe UI',sans-serif;background:#0b1120;color:#f8fafc;margin:0;padding:15px}
@@ -19,8 +48,6 @@ def generuj_pelny_html(dzis_str, analizy, top3_kupon, nba_html="", ile_nba=0):
     .btn-filter{background:#334155;color:#fff;border:none;padding:9px 12px;border-radius:8px;font-weight:bold;cursor:pointer;font-size:12px}
     .card{background:#1e293b;border-radius:12px;padding:18px;margin-bottom:20px;border:1px solid #334155}
     .card-vb{border:2px solid #10b981}
-    .vb-banner{background:#10b981;color:#064e3b;padding:3px 8px;border-radius:6px;font-weight:800;font-size:11px;margin-left:6px}
-    .vb-tag{background:rgba(16,185,129,0.2);color:#34d399;padding:2px 6px;border-radius:4px;font-size:11px;margin-left:4px}
     .match-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;font-size:12px}
     .league-badge{background:#059669;color:#fff;padding:3px 8px;border-radius:6px;font-weight:bold;margin-right:6px}
     .h2h-tag{background:#334155;padding:3px 8px;border-radius:6px;margin-left:6px}
@@ -53,28 +80,29 @@ def generuj_pelny_html(dzis_str, analizy, top3_kupon, nba_html="", ile_nba=0):
     """
 
     chart_url = "".join(["https://", "cdn.jsdelivr", ".net/npm/chart.js"])
-    return f"""<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>Centrum Analiz Multi-Sport PRO</title><script src='{chart_url}'></script><style>{css}</style></head><body>
-    <header><h1>Centrum Analiz Multi-Sport & Valuebet PRO</h1><p>Aktualizacja: {dzis_str} | Pilka: {len(analizy)} | NBA: {ile_nba} | Podatek PL: 12%</p></header>
+    return f"""<!DOCTYPE html><html lang='pl'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width, initial-scale=1.0'><title>Snajper Multi-Sport PRO</title><script src='{chart_url}'></script><style>{css}</style></head><body>
+    <header><h1>Snajper Multi-Sport & Valuebet PRO</h1><p>Aktualizacja: {dzis_str} | Pilka: {len(analizy)} | NBA: {ile_nba} | Tryb: Wysoka Skutecznosc (75%+)</p></header>
     <div class='layout'>
         <div>
+            {kupon_dnia_html}
             <div class='controls'>
                 <input type='text' id='szukaj' class='search-box' onkeyup='filtruj()' placeholder='Szukaj druzyny lub ligi...'>
                 <button class='btn-filter' style='background:#059669;' onclick="document.querySelectorAll('.card').forEach(c=>c.style.display=c.dataset.sport==='nba'?'none':'block')">Pilka ({len(analizy)})</button>
                 <button class='btn-filter' style='background:#ea580c;' onclick="document.querySelectorAll('.card').forEach(c=>c.style.display=c.dataset.sport==='nba'?'block':'none')">NBA ({ile_nba})</button>
                 <button class='btn-filter' onclick="document.querySelectorAll('.card').forEach(c=>c.style.display='block')">Wszystkie</button>
-                <button id='btn-vb' class='btn-filter' onclick="ustawFiltr('vb')">Valuebety</button>
+                <button id='btn-vb' class='btn-filter' onclick="ustawFiltr('vb')">Tylko Zalecane PRO</button>
                 <button id='btn-sklad' class='btn-filter' onclick="ustawFiltr('sklad')">Potw. sklady</button>
-                <button id='btn-pewniak' class='btn-filter' onclick="ustawFiltr('pewniak')">Pewniaki</button>
+                <button id='btn-pewniak' class='btn-filter' onclick="ustawFiltr('pewniak')">Pewniaki 75%+</button>
             </div>
             {karty}{nba_html}
         </div>
         <div>
             <div class='coupon-panel'>
-                <h3 style='margin-top:0;color:#38bdf8;'>Wspolny Kupon (Pilka + NBA)</h3>
+                <h3 style='margin-top:0;color:#38bdf8;'>Twoj Kupon (Pilka + NBA)</h3>
                 <div id='kupon-lista'></div>
                 <div style='margin-top:10px;display:flex;justify-content:space-between;font-size:12px;'>
                     <span>Stawka: <input type='number' id='stawka-input' class='coupon-input' value='50' onchange='renderujKupon()'></span>
-                    <span>Budzet startowy: <input type='number' id='bankroll-input' class='coupon-input' value='1000' onchange='renderujKupon();renderujHistorie();'></span>
+                    <span>Budzet: <input type='number' id='bankroll-input' class='coupon-input' value='1000' onchange='renderujKupon();renderujHistorie();'></span>
                 </div>
                 <div id='kupon-podsumowanie'></div>
             </div>
