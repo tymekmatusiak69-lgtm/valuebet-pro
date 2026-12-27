@@ -9,12 +9,9 @@ def generuj_pelny_html(dzis_str, analizy, top_kupon, nba_html="", ile_nba=0):
     top_json = json.dumps(top_kupon, ensure_ascii=False)
     js = pobierz_js(top_json)
 
-    # Ramka Gotowy Kupon Dnia PRO na gorze strony
     kupon_dnia_html = ""
     if top_kupon:
-        ako = 1.0
-        szansa_all = 1.0
-        wiersze = []
+        ako, szansa_all, wiersze = 1.0, 1.0, []
         for idx, t in enumerate(top_kupon, 1):
             ako *= float(t.get("kurs", 1.35))
             szansa_all *= (float(t.get("szansa", 75.0)) / 100.0)
@@ -24,8 +21,7 @@ def generuj_pelny_html(dzis_str, analizy, top_kupon, nba_html="", ile_nba=0):
                 f"<div style='font-size:14px;font-weight:bold;color:#fff;margin-top:2px;'>{t['typ']} <span style='color:#10b981;'>(@{t['kurs']})</span></div>"
                 f"</div>"
             )
-        ako_r = round(ako, 2)
-        sz_r = round(szansa_all * 100, 1)
+        ako_r, sz_r = round(ako, 2), round(szansa_all * 100, 1)
         top_safe = top_json.replace("'", "")
         kupon_dnia_html = (
             f"<div style='background:linear-gradient(135deg,#064e3b,#0f172a);border:2px solid #10b981;border-radius:12px;padding:16px;margin-bottom:20px;'>"
@@ -51,7 +47,6 @@ def generuj_pelny_html(dzis_str, analizy, top_kupon, nba_html="", ile_nba=0):
     .match-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;font-size:12px}
     .league-badge{background:#059669;color:#fff;padding:3px 8px;border-radius:6px;font-weight:bold;margin-right:6px}
     .h2h-tag{background:#334155;padding:3px 8px;border-radius:6px;margin-left:6px}
-    .verdict{background:#0284c7;padding:4px 12px;border-radius:20px}
     .teams-row{display:flex;justify-content:space-between;align-items:center;text-align:center;margin-bottom:10px}
     .team{width:38%} .draw-box{width:20%;background:#0f172a;padding:8px;border-radius:8px;border:1px solid #334155}
     .draw-lbl{font-size:10px;color:#94a3b8} .draw-prob{font-size:20px;font-weight:bold;color:#cbd5e1}
