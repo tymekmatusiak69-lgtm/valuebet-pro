@@ -83,8 +83,9 @@ def analizuj_lige_dzien(args):
                 "werdykt": werd, "has_vb": has_vb, "best_ev": best_ev,
                 "sort_dt": dt_pl.timestamp() if dt_pl else 9999999999
             })
-    except Exception:
-        pass
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
     return wyniki_ligi, bezp_typy
 
 def uruchom():
