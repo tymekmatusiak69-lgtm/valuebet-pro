@@ -1,3 +1,5 @@
+import math
+
 PODATEK_PL = 0.88
 
 WAGA_LIGI = {
