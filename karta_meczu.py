@@ -7,7 +7,7 @@ def _pasek_formy(mecze):
     out = []
     for m in mecze:
         kl = "win" if m["litera"] == "W" else ("draw" if m["litera"] == "R" else "loss")
-        out.append(f"<span class='badge {kl}'>{m['litera']} {m['wynik']}</span>")
+        out.append(f"<span class='badge {kl}'>{m.get('opis', m.get('litera', ''))}</span>")
     return "".join(out)
 
 def _opcje_kalkulatora(m, rynki):
