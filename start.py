@@ -43,9 +43,7 @@ def analizuj_lige_dzien(args):
 
             st_g = pobierz_dane_druzyny(kod, g_id, dt_pl, f_g)
             st_a = pobierz_dane_druzyny(kod, a_id, dt_pl, f_a)
-            if st_g["proba"] < 4 or st_a["proba"] < 4:
-                continue
-
+          
             lid_g = pobierz_liderow_druzyny(kod, g_id)
             lid_a = pobierz_liderow_druzyny(kod, a_id)
             sklad_g, sklad_a, sedzia = pobierz_sklady_i_sedziego(kod, event_id, g_id, a_id)
