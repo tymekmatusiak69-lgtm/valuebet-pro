@@ -142,7 +142,7 @@ def uruchom():
             pilka_vb.extend(vb)
 
     analizy.sort(key=lambda x: (-int(x["has_vb"]), -x["best_ev"], x["sort_dt"]))
-    nba_html, alerty_nba, ile_nba, nba_vb = pobierz_i_zbuduj_nba(dzis)
+    nba_html, alerty_nba, ile_nba, nba_bezp = pobierz_i_zbuduj_nba(dzis, historia_kursow)
     nhl_html, nhl_vb, ile_nhl = pobierz_nhl(dzis, historia_kursow)
     tenis_html, tenis_vb, ile_tenis = pobierz_tenis(dzis, historia_kursow)
 
