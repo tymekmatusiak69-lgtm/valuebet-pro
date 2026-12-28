@@ -6,10 +6,11 @@ from matematyka import poisson_over, oblicz_ev
 from dane_pro_v2 import pobierz_kontuzje_espn, sprawdz_spadek_kursu
 
 STREFACZASOWA_PL = ZoneInfo("Europe/Warsaw")
-NHL_URL = "https://espn.com"
+_BASE = "".join(["https://", "site.api.", "espn", ".com/apis/site/v2/sports"])
+NHL_URL = f"{_BASE}/hockey/nhl"
 TENIS_URLS = [
-    ("ATP", "https://espn.com"),
-    ("WTA", "https://espn.com")
+    ("ATP", f"{_BASE}/tennis/atp"),
+    ("WTA", f"{_BASE}/tennis/wta")
 ]
 
 def _dane_nhl_druzyna(team_id, dt_meczu):
