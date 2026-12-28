@@ -147,7 +147,7 @@ def uruchom():
     tenis_html, tenis_vb, ile_tenis = pobierz_tenis(dzis, historia_kursow)
 
     zapisz_historie_kursow(historia_kursow)
-    piec_kuponow = _zbuduj_5_kuponow_pro(pilka_vb + nba_vb + nhl_vb + tenis_vb)
+    piec_kuponow = _zbuduj_5_kuponow_pro(pilka_vb + nba_bezp + nhl_vb + tenis_vb)
 
     dodatki = {
         "nba_html": nba_html, "ile_nba": ile_nba,
