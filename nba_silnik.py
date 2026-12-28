@@ -162,13 +162,45 @@ def pobierz_i_zbuduj_nba(dzis_dt, historia_kursow=None):
                 kaf_g = "".join([f"<span class='badge {'win' if x['lit']=='W' else 'loss'}'>{x['opis']}</span>" for x in sg["mecze"]])
                 kaf_a = "".join([f"<span class='badge {'win' if x['lit']=='W' else 'loss'}'>{x['opis']}</span>" for x in sa["mecze"]])
 
+                h_g_p45 = round(_norm_cdf((roznica + 4.5) / 12.5) * 100, 1)
+                h_g_p75 = round(_norm_cdf((roznica + 7.5) / 12.5) * 100, 1)
+                h_a_p45 = round(_norm_cdf((-roznica + 4.5) / 12.5) * 100, 1)
+                h_a_p75 = round(_norm_cdf((-roznica + 7.5) / 12.5) * 100, 1)
+                ov_safe = round((1.0 - _norm_cdf(((linia_ou - 6.5) - suma_pkt) / 15.0)) * 100, 1)
+                un_safe = round(_norm_cdf(((linia_ou + 6.5) - suma_pkt) / 15.0) * 100, 1)
+
+                opcje_nba = (
+                    f"<option value='{p1}|NBA 1: {g_clean}'>1 - {g_clean} ({p1}%)</option>"
+                    f"<option value='{p2}|NBA 2: {a_clean}'>2 - {a_clean} ({p2}%)</option>"
+                    f"<option value='{h_g_p45}|NBA {g_clean} +4.5'>Handicap {g_clean} +4.5 ({h_g_p45}%)</option>"
+                    f"<option value='{h_g_p75}|NBA {g_clean} +7.5'>Handicap {g_clean} +7.5 ({h_g_p75}%)</option>"
+                    f"<option value='{h_a_p45}|NBA {a_clean} +4.5'>Handicap {a_clean} +4.5 ({h_a_p45}%)</option>"
+                    f"<option value='{h_a_p75}|NBA {a_clean} +7.5'>Handicap {a_clean} +7.5 ({h_a_p75}%)</option>"
+                    f"<option value='{ov_safe}|NBA Over {round(linia_ou-6.5,1)}'>Over {round(linia_ou-6.5,1)} pkt ({ov_safe}%)</option>"
+                    f"<option value='{p_over}|NBA Over {linia_ou}'>Over {linia_ou} pkt ({p_over}%)</option>"
+                    f"<option value='{p_under}|NBA Under {linia_ou}'>Under {linia_ou} pkt ({p_under}%)</option>"
+                    f"<option value='{un_safe}|NBA Under {round(linia_ou+6.5,1)}'>Under {round(linia_ou+6.5,1)} pkt ({un_safe}%)</option>"
+                )
+
+                pelna_nba = (
+                    f"<details style='background:#0f172a;border:1px solid #fb923c;border-radius:8px;padding:10px;margin-bottom:10px;'>"
+                    f"<summary style='cursor:pointer;font-weight:bold;color:#fb923c;font-size:13px;'>PELNA OFERTA NBA (HANDICAPY I LINIE PUNKTOWE) &darr;</summary>"
+                    f"<table class='comp-tbl' style='margin-top:8px;'><tr><th>Rynek NBA</th><th>{g_naz}</th><th>{a_naz}</th></tr>"
+                    f"<tr><td>Handicap +4.5 pkt</td><td><b>{h_g_p45}%</b></td><td><b>{h_a_p45}%</b></td></tr>"
+                    f"<tr><td>Handicap +7.5 pkt</td><td><b>{h_g_p75}%</b></td><td><b>{h_a_p75}%</b></td></tr>"
+                    f"<tr><td>Safe Linie O/U</td><td>Ov {round(linia_ou-6.5,1)}: <b>{ov_safe}%</b></td><td>Un {round(linia_ou+6.5,1)}: <b>{un_safe}%</b></td></tr>"
+                    f"</table></details>"
+                )
+
                 nag = f"<div class='match-header'><div><span class='league-badge' style='background:#ea580c;'>NBA</span><span>{c_str}</span>{sp_badge}</div><span class='verdict'><b>{werd}</b></span></div>"
                 dru = f"<div class='teams-row'><div class='team'><div class='team-name'>{g_naz}</div><div class='team-record'>{bil_g} | {pkt_g} pkt</div><div>{b2b_g}</div><div class='team-prob'>{p1}%</div></div><div class='draw-box'><div class='draw-lbl'>SUMA</div><div class='draw-prob'>{suma_pkt}</div></div><div class='team'><div class='team-name'>{a_naz}</div><div class='team-record'>{bil_a} | {pkt_a} pkt</div><div>{b2b_a}</div><div class='team-prob'>{p2}%</div></div></div>"
                 abs_box = f"<div class='lineup-box'><span style='color:#94a3b8;'>{g_naz}:</span> {abs_g}<br><span style='color:#94a3b8;'>{a_naz}:</span> {abs_a}</div>"
+                kal = f"<div class='market-box'><b style='color:#fb923c;'>Sprawdz kurs z Superbet:</b> <select id='sel-{uid}' style='background:#1e293b;color:#fff;max-width:210px;' onchange='sprawdzVB({uid})'>{opcje_nba}</select> Kurs: <input type='number' id='kurs-{uid}' step='0.05' style='width:60px;background:#1e293b;color:#fff;' oninput='sprawdzVB({uid})'> <span id='wynik-{uid}'></span> <button class='btn-add' onclick='dodajZKalkulatora({uid}, \"{mecz_clean}\")'>+ Kupon</button></div>"
                 tab = f"<table class='comp-tbl'><tr><th>Statystyka NBA</th><th>{g_naz}</th><th>{a_naz}</th></tr><tr><td>Dom/Wyj</td><td>{sg['dom_zd']} / {sg['dom_st']}</td><td>{sa['wyj_zd']} / {sa['wyj_st']}</td></tr><tr><td>Linia O/U ({linia_ou})</td><td>Over: <b>{p_over}%</b></td><td>Under: <b>{p_under}%</b></td></tr></table><div class='form-row'><div><div class='badges'>{kaf_g}</div></div><div><div class='badges'>{kaf_a}</div></div></div>"
-                sto = f"<div class='card-footer'><div class='add-group'><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 1: {g_clean}\", {k1 or 1.85}, {p1})'>+ 1 (@{k1 or '-'})</button><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 2: {a_clean}\", {k2 or 1.85}, {p2})'>+ 2 (@{k2 or '-'})</button></div><a href='https://superbet.pl' target='_blank' class='btn-superbet'>Superbet &nearr;</a></div>"
+                sto = f"<div class='card-footer'><div class='add-group'><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 1: {g_clean}\", {k1 or 1.85}, {p1})'>+ 1 (@{k1 or '-'})</button><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 2: {a_clean}\", {k2 or 1.85}, {p2})'>+ 2 (@{k2 or '-'})</button><button class='btn-add sec' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA {g_clean} +4.5\", 1.50, {h_g_p45})'>+ {g_clean} +4.5</button></div><a href='https://superbet.pl' target='_blank' class='btn-superbet'>Superbet &nearr;</a></div>"
 
-                karty.append(f"<div class='card card-nba {'card-vb' if has_vb else ''}' data-sport='nba' data-search='nba {g_naz.lower()} {a_naz.lower()}' data-vb='{'1' if has_vb else '0'}' data-sklad='1'>{nag}{dru}{abs_box}{tab}{sto}</div>")
+                karty.append(f"<div class='card card-nba {'card-vb' if has_vb else ''}' data-sport='nba' data-search='nba {g_naz.lower()} {a_naz.lower()}' data-vb='{'1' if has_vb else '0'}' data-sklad='1'>{nag}{dru}{abs_box}{pelna_nba}{kal}{tab}{sto}</div>")
+
                 licznik += 1
         except Exception:
             pass
