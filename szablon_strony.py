@@ -115,4 +115,4 @@ def generuj_pelny_html(dzis_str, analizy, piec_kuponow, nba_html="", ile_nba=0):
                 <div id='lista-historii'></div>
             </div>
         </div>
-    </div><script>{js}</script></body></html>""
+    </div><script>{js}</script></body></html>"""
