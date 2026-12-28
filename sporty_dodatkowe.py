@@ -161,7 +161,7 @@ def pobierz_nhl(dzis_dt, historia_kursow):
         except Exception:
             pass
     return "".join(karty), typy_nhl, licznik
-    def pobierz_tenis(dzis_dt, historia_kursow):
+def pobierz_tenis(dzis_dt, historia_kursow):
         karty, typy_tenis, licznik = [], [], 0
     widziane = set()
 
