@@ -18,13 +18,18 @@ from dane_pro_v2 import (
 )
 from sporty_dodatkowe import pobierz_nhl, pobierz_tenis
 
+def _min_kurs_pl(szansa_pct):
+    if not szansa_pct or szansa_pct <= 5:
+        return 2.00
+    return round(max(1.25, 1.03 / ((szansa_pct / 100.0) * 0.88)), 2)
+
 def analizuj_lige_dzien(args):
     kod, data_str = args
-    wyniki_ligi, bezp_typy = [], []
+    wyniki_ligi, bezp_typy, zapasowe = [], [], []
     try:
         res = requests.get(f"{BASE_URL}/{kod}/scoreboard", params={"dates": data_str}, timeout=8)
         if res.status_code != 200:
-            return wyniki_ligi, bezp_typy
+            return wyniki_ligi, bezp_typy, zapasowe
         dane = res.json()
         nazwa_ligi = dane.get("leagues", [{}])[0].get("name", kod.upper())
         for ev in dane.get("events", []):
@@ -56,7 +61,6 @@ def analizuj_lige_dzien(args):
             kursy = parsuj_kursy_1x2(komp)
             p1, px, p2, xg_g, xg_a = oblicz_szanse_1x2(st_g, st_a, bil_g, bil_a, h2h_g, h2h_a, kursy)
 
-            # Kontuzje w topowych ligach
             if kod in ("eng.1", "esp.1", "ger.1", "ita.1", "fra.1", "uefa.champions"):
                 kg, _ = pobierz_kontuzje_espn(f"soccer/{kod}", g_id)
                 ka, _ = pobierz_kontuzje_espn(f"soccer/{kod}", a_id)
@@ -65,8 +69,22 @@ def analizuj_lige_dzien(args):
 
             r = pobierz_rynki_pro(xg_g, xg_a, st_g, st_a, sedzia)
             p1x, px2 = round(p1 + px, 1), round(p2 + px, 1)
+            mecz_clean = f"{g_naz} vs {a_naz}".replace("'", "")
 
-            # Tylko realne kursy z API (zero zgadywanych kursow!)
+            naj_bezp = max([
+                (p1x, f"Podwojna szansa 1X ({g_naz})"),
+                (px2, f"Podwojna szansa X2 ({a_naz})"),
+                (r["ov15"], "Over 1.5 gola w meczu")
+            ], key=lambda x: x[0])
+
+            if naj_bezp[0] >= 75.0:
+                mk = _min_kurs_pl(naj_bezp[0])
+                zapasowe.append({
+                    "mecz": mecz_clean,
+                    "typ": f"{naj_bezp[1]} ({naj_bezp[0]}% | min @{mk})",
+                    "kurs": mk, "szansa": naj_bezp[0], "ev": 3.0, "sport": "pilka"
+                })
+
             ocenione = []
             if kursy and kursy.get("k1") and kursy.get("k2"):
                 for sz, et, kr in [(p1, f"1 ({g_naz})", kursy["k1"]), (p2, f"2 ({a_naz})", kursy["k2"])]:
@@ -79,14 +97,14 @@ def analizuj_lige_dzien(args):
                 has_vb, best_ev = True, naj[3]
                 werd = f"VALUEBET: {naj[1]} ({naj[0]}% | @{naj[2]} | EV +{naj[3]}%)"
                 bezp_typy.append({
-                    "mecz": f"{g_naz} vs {a_naz}".replace("'", ""),
+                    "mecz": mecz_clean,
                     "typ": f"{naj[1]} ({naj[0]}% | EV +{naj[3]}%)", "kurs": naj[2],
                     "szansa": naj[0], "ev": naj[3], "sport": "pilka"
                 })
             else:
                 has_vb, best_ev = False, 0.0
-                naj_bezp = max([(p1x, f"1X ({g_naz})"), (px2, f"X2 ({a_naz})"), (r["ov15"], "Over 1.5 gola")], key=lambda x: x[0])
-                werd = f"Bezpieczny rynek: {naj_bezp[1]} ({naj_bezp[0]}%)"
+                mk = _min_kurs_pl(naj_bezp[0])
+                werd = f"Bezpieczny typ: {naj_bezp[1]} ({naj_bezp[0]}% | min @{mk})"
 
             wyniki_ligi.append({
                 "event_id": event_id, "liga": nazwa_ligi, "czas": c_str, "gosp": g_naz, "gosc": a_naz,
@@ -99,55 +117,59 @@ def analizuj_lige_dzien(args):
             })
     except Exception:
         pass
-    return wyniki_ligi, bezp_typy
+    return wyniki_ligi, bezp_typy, zapasowe
 
-def _zbuduj_5_kuponow_pro(wszystkie_typy):
-    wszystkie = sorted(wszystkie_typy, key=lambda x: -x.get("ev", 0))
-    if not wszystkie:
+def _zbuduj_5_kuponow_pro(wszystkie_vb, zapasowe_typy):
+    if wszystkie_vb:
+        pula = sorted(wszystkie_vb, key=lambda x: -x.get("ev", 0))
+        etyk = "VALUEBET PRO"
+    else:
+        pula = sorted(zapasowe_typy, key=lambda x: -x.get("szansa", 0))
+        etyk = "TOP PEWNIAKI (GRAJ OD KURSU MIN)"
+
+    if not pula:
         return []
 
     kupony = []
-    # 1 i 2: Single Valuebet PRO (najbardziej zarobkowy format przy 12% podatku)
-    kupony.append(("KUPON #1: SINGIEL DNIA VALUEBET PRO", [wszystkie[0]]))
-    if len(wszystkie) >= 2:
-        kupony.append(("KUPON #2: SINGIEL VALUEBET #2", [wszystkie[1]]))
-
-    # 3, 4 i 5: Duble Valuebet PRO (max 2 zdarzenia mieszane)
-    if len(wszystkie) >= 2:
-        kupony.append(("KUPON #3: DUBEL VALUEBET PRO (TOP 2 EV)", wszystkie[:2]))
-    if len(wszystkie) >= 4:
-        kupony.append(("KUPON #4: DUBEL MIESZANY MULTI-SPORT", wszystkie[2:4]))
-    if len(wszystkie) >= 6:
-        kupony.append(("KUPON #5: DUBEL REZERWOWY PRO", wszystkie[4:6]))
+    kupony.append((f"KUPON #1: SINGIEL DNIA ({etyk})", [pula[0]]))
+    if len(pula) >= 2:
+        kupony.append((f"KUPON #2: SINGIEL #2 ({etyk})", [pula[1]]))
+    if len(pula) >= 2:
+        kupony.append((f"KUPON #3: DUBEL DNIA (TOP 2)", pula[:2]))
+    if len(pula) >= 4:
+        kupony.append((f"KUPON #4: DUBEL PRO #2", pula[2:4]))
+    if len(pula) >= 6:
+        kupony.append((f"KUPON #5: DUBEL REZERWOWY", pula[4:6]))
     return kupony[:5]
 
 def uruchom():
     dzis = datetime.now(STREFACZASOWA_PL)
     dni = [(dzis + timedelta(days=i)).strftime("%Y%m%d") for i in range(3)]
     historia_kursow = wczytaj_historie_kursow()
-    analizy, pilka_vb, widziane_id = [], [], set()
+    analizy, pilka_vb, pilka_zap, widziane_id = [], [], [], set()
 
     zadania = [(kod, d) for kod in WSZYSTKIE_KODY_LIG for d in dni]
     with ThreadPoolExecutor(max_workers=15) as pool:
-        for w_ligi, vb in pool.map(analizuj_lige_dzien, zadania):
+        for w_ligi, vb, zap in pool.map(analizuj_lige_dzien, zadania):
             for m in w_ligi:
                 if m["event_id"] not in widziane_id:
                     widziane_id.add(m["event_id"])
                     k = m.get("kursy") or {}
-                    sp_txt, sp_val = sprawdz_spadek_kursu(historia_kursow, m["event_id"], k.get("k1"), k.get("k2"))
+                    sp_txt, _ = sprawdz_spadek_kursu(historia_kursow, m["event_id"], k.get("k1"), k.get("k2"))
                     if sp_txt:
                         m["werdykt"] = f"{sp_txt} | {m['werdykt']}"
                         m["has_vb"] = True
                     analizy.append(m)
             pilka_vb.extend(vb)
+            pilka_zap.extend(zap)
 
     analizy.sort(key=lambda x: (-int(x["has_vb"]), -x["best_ev"], x["sort_dt"]))
-    nba_html, alerty_nba, ile_nba, nba_bezp = pobierz_i_zbuduj_nba(dzis, historia_kursow)
+    nba_html, alerty_nba, ile_nba, nba_vb = pobierz_i_zbuduj_nba(dzis, historia_kursow)
     nhl_html, nhl_vb, ile_nhl = pobierz_nhl(dzis, historia_kursow)
     tenis_html, tenis_vb, ile_tenis = pobierz_tenis(dzis, historia_kursow)
 
     zapisz_historie_kursow(historia_kursow)
-    piec_kuponow = _zbuduj_5_kuponow_pro(pilka_vb + nba_bezp + nhl_vb + tenis_vb)
+    piec_kuponow = _zbuduj_5_kuponow_pro(pilka_vb + nba_vb + nhl_vb + tenis_vb, pilka_zap)
 
     dodatki = {
         "nba_html": nba_html, "ile_nba": ile_nba,
