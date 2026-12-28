@@ -42,7 +42,7 @@ def sprawdz_spadek_kursu(historia, event_id, k1, k2):
 
 def pobierz_kontuzje_espn(sport_path, team_id):
     """Pobiera liczbe kontuzjowanych graczy (Out/Doubtful) i zwraca kare sily oraz opis."""
-       _b = "".join(["https://", "site.api.", "espn", ".com/apis/site/v2/sports"])
+    _b = "".join(["https://", "site.api.", "espn", ".com/apis/site/v2/sports"])
     url = f"{_b}/{sport_path}/teams/{team_id}"
     out_gracze = []
     try:
