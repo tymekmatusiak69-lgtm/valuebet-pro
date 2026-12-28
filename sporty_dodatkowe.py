@@ -91,7 +91,7 @@ def pobierz_nhl(dzis_dt, historia_kursow):
                         else: p2_reg += pr
                         if (g - a) >= 2: h_g_m15 += pr
                         if (a - g) >= 2: h_a_m15 += pr
-                                            p1_60, px_60, p2_60 = round(p1_reg * 100, 1), round(px_reg * 100, 1), round(p2_reg * 100, 1)
+                p1_60, px_60, p2_60 = round(p1_reg * 100, 1), round(px_reg * 100, 1), round(p2_reg * 100, 1)
                 p1x_60, px2_60 = round(p1_60 + px_60, 1), round(p2_60 + px_60, 1)
                 p1_ml = round((p1_reg + px_reg * 0.52) * 100, 1)
                 p2_ml = round(100.0 - p1_ml, 1)
