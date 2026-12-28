@@ -3,7 +3,6 @@ import math
 import requests
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
-from matematyka import oblicz_ev
 
 NBA_URL = "".join(["https://", "site.api.", "espn", ".com/apis/site/v2/sports/basketball/nba"])
 STREFACZASOWA_PL = ZoneInfo("Europe/Warsaw")
@@ -40,8 +39,7 @@ def _pobierz_dane_nba(team_id, dt_meczu):
                     sc_m, sc_r = moja.get("score", 0), rywal.get("score", 0)
                     pm = int(sc_m.get("value", 0)) if isinstance(sc_m, dict) else int(float(sc_m or 0))
                     pr = int(sc_r.get("value", 0)) if isinstance(sc_r, dict) else int(float(sc_r or 0))
-                    dom = (moja.get("homeAway") == "home")
-                    if dom:
+                    if moja.get("homeAway") == "home":
                         zd_dom.append(pm); st_dom.append(pr)
                     else:
                         zd_wyj.append(pm); st_wyj.append(pr)
@@ -71,8 +69,44 @@ def _pobierz_dane_nba(team_id, dt_meczu):
         "wyj_st": round(sum(st_wyj) / len(st_wyj), 1) if st_wyj else sr_st5,
         "sr_zd5": sr_zd5, "sr_st5": sr_st5, "mecze": ost5, "odp": odp, "b2b": b2b
     }
+
+def _w_nba(mecz_c, nazwa, szansa, kurs=1.45):
+    if szansa >= 80.0:
+        kol, tag = "#10b981", " <span style='background:#10b981;color:#064e3b;padding:1px 5px;border-radius:4px;font-size:10px;font-weight:800;'>80%+</span>"
+    elif szansa >= 65.0:
+        kol, tag = "#38bdf8", ""
+    else:
+        kol, tag = "#cbd5e1", ""
+    return f"<tr><td>{nazwa}{tag}</td><td><b style='color:{kol};'>{szansa}%</b></td><td><button class='btn-add sec' style='padding:3px 8px;' onclick='dodajDoKuponu(\"{mecz_c}\", \"{nazwa}\", {kurs}, {szansa})'>+ Kupon</button></td></tr>"
+
+def _rynki_nba_lista(g_clean, a_clean, p1, p2, k1, k2, roznica, linia_ou, suma_pkt, pkt_g, pkt_a):
+    return [
+        (p1, f"NBA 1: {g_clean} wygra", k1 or 1.85),
+        (p2, f"NBA 2: {a_clean} wygra", k2 or 1.85),
+        (round(_norm_cdf((roznica + 10.5) / 12.5) * 100, 1), f"NBA Handicap {g_clean} +10.5", 1.25),
+        (round(_norm_cdf((roznica + 7.5) / 12.5) * 100, 1), f"NBA Handicap {g_clean} +7.5", 1.35),
+        (round(_norm_cdf((roznica + 4.5) / 12.5) * 100, 1), f"NBA Handicap {g_clean} +4.5", 1.52),
+        (round(_norm_cdf((roznica - 3.5) / 12.5) * 100, 1), f"NBA Handicap {g_clean} -3.5", 1.90),
+        (round(_norm_cdf((roznica - 6.5) / 12.5) * 100, 1), f"NBA Handicap {g_clean} -6.5", 2.30),
+        (round(_norm_cdf((-roznica + 10.5) / 12.5) * 100, 1), f"NBA Handicap {a_clean} +10.5", 1.25),
+        (round(_norm_cdf((-roznica + 7.5) / 12.5) * 100, 1), f"NBA Handicap {a_clean} +7.5", 1.35),
+        (round(_norm_cdf((-roznica + 4.5) / 12.5) * 100, 1), f"NBA Handicap {a_clean} +4.5", 1.52),
+        (round(_norm_cdf((-roznica - 3.5) / 12.5) * 100, 1), f"NBA Handicap {a_clean} -3.5", 1.90),
+        (round(_norm_cdf((-roznica - 6.5) / 12.5) * 100, 1), f"NBA Handicap {a_clean} -6.5", 2.30),
+        (round((1.0 - _norm_cdf(((linia_ou - 9.5) - suma_pkt) / 15.0)) * 100, 1), f"NBA Over {round(linia_ou - 9.5, 1)} pkt", 1.30),
+        (round((1.0 - _norm_cdf(((linia_ou - 5.5) - suma_pkt) / 15.0)) * 100, 1), f"NBA Over {round(linia_ou - 5.5, 1)} pkt", 1.48),
+        (round((1.0 - _norm_cdf((linia_ou - suma_pkt) / 15.0)) * 100, 1), f"NBA Over {linia_ou} pkt", 1.85),
+        (round(_norm_cdf((linia_ou - suma_pkt) / 15.0) * 100, 1), f"NBA Under {linia_ou} pkt", 1.85),
+        (round(_norm_cdf(((linia_ou + 5.5) - suma_pkt) / 15.0) * 100, 1), f"NBA Under {round(linia_ou + 5.5, 1)} pkt", 1.48),
+        (round(_norm_cdf(((linia_ou + 9.5) - suma_pkt) / 15.0) * 100, 1), f"NBA Under {round(linia_ou + 9.5, 1)} pkt", 1.30),
+        (round((1.0 - _norm_cdf(((pkt_g - 5.5) - pkt_g) / 9.5)) * 100, 1), f"NBA {g_clean} Over {round(pkt_g - 5.5, 1)} pkt", 1.42),
+        (round((1.0 - _norm_cdf(((pkt_a - 5.5) - pkt_a) / 9.5)) * 100, 1), f"NBA {a_clean} Over {round(pkt_a - 5.5, 1)} pkt", 1.42),
+        (round(_norm_cdf((roznica * 0.52) / 9.0) * 100, 1), f"NBA 1. Polowa: {g_clean}", 1.85),
+        (round((1.0 - _norm_cdf((roznica * 0.52) / 9.0)) * 100, 1), f"NBA 1. Polowa: {a_clean}", 1.85),
+    ]
+
 def pobierz_i_zbuduj_nba(dzis_dt):
-    karty, alerty_nba, licznik = [], [], 0
+    karty, alerty_nba, bezp_nba, licznik = [], [], [], 0
     dni = [(dzis_dt + timedelta(days=i)).strftime("%Y%m%d") for i in range(3)]
     widziane = set()
 
@@ -101,7 +135,6 @@ def pobierz_i_zbuduj_nba(dzis_dt):
 
                 sg = _pobierz_dane_nba(g_id, dt_pl)
                 sa = _pobierz_dane_nba(a_id, dt_pl)
-
                 of_g = sg["dom_zd"] * 0.65 + sg["sr_zd5"] * 0.35
                 df_g = sg["dom_st"] * 0.65 + sg["sr_st5"] * 0.35
                 of_a = sa["wyj_zd"] * 0.65 + sa["sr_zd5"] * 0.35
@@ -109,9 +142,7 @@ def pobierz_i_zbuduj_nba(dzis_dt):
 
                 pkt_g = round(((of_g * df_a) / 113.5) + 2.2 - (2.8 if sg["b2b"] else 0), 1)
                 pkt_a = round(((of_a * df_g) / 113.5) - (2.8 if sa["b2b"] else 0), 1)
-
-                korekta_bil = (_win_pct(bil_g) - _win_pct(bil_a)) * 12.0
-                roznica = (pkt_g - pkt_a) + korekta_bil
+                roznica = (pkt_g - pkt_a) + ((_win_pct(bil_g) - _win_pct(bil_a)) * 12.0)
                 suma_pkt = round(pkt_g + pkt_a, 1)
 
                 p1_raw = _norm_cdf(roznica / 12.5) * 100
@@ -131,64 +162,39 @@ def pobierz_i_zbuduj_nba(dzis_dt):
 
                 if k1 and k2:
                     imp1, imp2 = 1.0 / k1, 1.0 / k2
-                    r_p1 = (imp1 / (imp1 + imp2)) * 100
-                    p1_raw = (p1_raw * 0.60) + (r_p1 * 0.40)
+                    p1_raw = (p1_raw * 0.60) + ((imp1 / (imp1 + imp2)) * 100 * 0.40)
 
                 p1 = round(max(12.0, min(88.0, p1_raw)), 1)
                 p2 = round(100.0 - p1, 1)
-
-                p_g_plus45 = round(_norm_cdf((roznica + 4.5) / 12.5) * 100, 1)
-                p_a_plus45 = round(_norm_cdf((-roznica + 4.5) / 12.5) * 100, 1)
-                p_over = round((1.0 - _norm_cdf((linia_ou - suma_pkt) / 15.0)) * 100, 1)
-                p_under = round(100.0 - p_over, 1)
-                p_safe_ov = round((1.0 - _norm_cdf(((linia_ou - 6.0) - suma_pkt) / 15.0)) * 100, 1)
-
-                ev1, ev2 = oblicz_ev(p1, k1), oblicz_ev(p2, k2)
-                best_ev = max([x for x in [ev1, ev2] if x is not None] or [0.0])
-                has_vb = best_ev > 2.0
-                werd = f"1 ({g_naz} - {p1}%)" if p1 >= p2 else f"2 ({a_naz} - {p2}%)"
-
-                if has_vb:
-                    alerty_nba.append({
-                        "event_id": eid, "liga": "NBA", "czas": c_str, "gosp": g_naz, "gosc": a_naz,
-                        "werdykt": werd, "has_vb": True, "best_ev": best_ev,
-                        "kursy": {"k1": k1, "kx": "-", "k2": k2}, "sklad_g": [], "sklad_a": []
-                    })
-
-                mecz_clean = f"{g_naz} vs {a_naz}".replace("'", "")
                 g_clean, a_clean = g_naz.replace("'", ""), a_naz.replace("'", "")
+                mecz_clean = f"{g_clean} vs {a_clean}"
                 uid = abs(hash(mecz_clean + c_str)) % 1000000
-                b2b_g = "<span class='tag-warn'>B2B (zmeczenie)</span>" if sg["b2b"] else f"<span class='tag-ok'>Odp: {sg['odp']}d</span>"
-                b2b_a = "<span class='tag-warn'>B2B (zmeczenie)</span>" if sa["b2b"] else f"<span class='tag-ok'>Odp: {sa['odp']}d</span>"
+
+                rynki_nba = _rynki_nba_lista(g_clean, a_clean, p1, p2, k1, k2, roznica, linia_ou, suma_pkt, pkt_g, pkt_a)
+                naj_nba = max(rynki_nba, key=lambda x: x[0])
+                has_vb = naj_nba[0] >= 80.0
+                if has_vb:
+                    bezp_nba.append({"mecz": mecz_clean, "typ": f"{naj_nba[1]} ({naj_nba[0]}%)", "kurs": naj_nba[2], "szansa": naj_nba[0], "sport": "nba"})
+
+                werd = f"{naj_nba[1]} ({naj_nba[0]}%)" if has_vb else f"POMINAC (max {naj_nba[0]}% < 80%)"
+                b2b_g = "<span class='tag-warn'>B2B</span>" if sg["b2b"] else f"<span class='tag-ok'>Odp: {sg['odp']}d</span>"
+                b2b_a = "<span class='tag-warn'>B2B</span>" if sa["b2b"] else f"<span class='tag-ok'>Odp: {sa['odp']}d</span>"
                 kaf_g = "".join([f"<span class='badge {'win' if x['lit']=='W' else 'loss'}'>{x['opis']}</span>" for x in sg["mecze"]])
                 kaf_a = "".join([f"<span class='badge {'win' if x['lit']=='W' else 'loss'}'>{x['opis']}</span>" for x in sa["mecze"]])
-                szukaj = f"nba {g_naz} {a_naz} {'value' if has_vb else ''}".lower()
+                szukaj = f"nba {g_naz} {a_naz} {'value pewniak' if has_vb else ''}".lower()
 
-                bezp_h = (p_g_plus45, f"NBA Handicap {g_clean} +4.5", 1.55) if p1 >= p2 else (p_a_plus45, f"NBA Handicap {a_clean} +4.5", 1.55)
-                bezp_ou = (p_safe_ov, f"NBA Safe Over {round(linia_ou - 6.0, 1)} pkt", 1.45)
-                top2_json = json.dumps([
-                    {"mecz": mecz_clean, "typ": bezp_h[1], "kurs": bezp_h[2], "szansa": bezp_h[0]},
-                    {"mecz": mecz_clean, "typ": bezp_ou[1], "kurs": bezp_ou[2], "szansa": bezp_ou[0]}
-                ], ensure_ascii=False).replace("'", "")
+                opcje = "".join([f"<option value='{sz}|{et}'>{et} ({sz}%)</option>" for sz, et, _ in rynki_nba])
+                wiersze_all = "".join([_w_nba(mecz_clean, et, sz, kr) for sz, et, kr in rynki_nba])
 
-                opcje = (
-                    f"<option value='{p1}|NBA 1: {g_clean}'>1 - {g_clean} wygra ({p1}%)</option>"
-                    f"<option value='{p2}|NBA 2: {a_clean}'>2 - {a_clean} wygra ({p2}%)</option>"
-                    f"<option value='{p_g_plus45}|NBA {g_clean} +4.5'>Handicap {g_clean} +4.5 ({p_g_plus45}%)</option>"
-                    f"<option value='{p_a_plus45}|NBA {a_clean} +4.5'>Handicap {a_clean} +4.5 ({p_a_plus45}%)</option>"
-                    f"<option value='{p_over}|NBA Over {linia_ou}'>Over {linia_ou} pkt ({p_over}%)</option>"
-                    f"<option value='{p_under}|NBA Under {linia_ou}'>Under {linia_ou} pkt ({p_under}%)</option>"
-                )
-
-                k1_v, k2_v = k1 or 1.85, k2 or 1.85
-                nag = f"<div class='match-header'><div><span class='league-badge' style='background:#ea580c;'>NBA</span><span>{c_str}</span></div><span class='verdict'>Model PRO: <b>{werd}</b></span></div>"
+                pelna_nba = f"<details style='background:#0f172a;border:1px solid #fb923c;border-radius:8px;padding:10px;margin-bottom:10px;'><summary style='cursor:pointer;font-weight:bold;color:#fb923c;font-size:13px;'>PELNA OFERTA NBA (HANDICAPY, LINIE PKT, DRUZYNY, 1. POLOWA) &darr;</summary><div style='margin-top:8px;'><table class='comp-tbl'><tr><th>Rynek NBA</th><th>Szansa</th><th>Akcja</th></tr>{wiersze_all}</table></div></details>"
+                nag = f"<div class='match-header'><div><span class='league-badge' style='background:#ea580c;'>NBA</span><span>{c_str}</span></div><span class='verdict'>Snajper 80%: <b>{werd}</b></span></div>"
                 dru = f"<div class='teams-row'><div class='team'><div class='team-name'>{g_naz}</div><div class='team-record'>{bil_g} | {pkt_g} pkt</div><div>{b2b_g}</div><div class='team-prob'>{p1}%</div></div><div class='draw-box'><div class='draw-lbl'>SUMA</div><div class='draw-prob'>{suma_pkt}</div></div><div class='team'><div class='team-name'>{a_naz}</div><div class='team-record'>{bil_a} | {pkt_a} pkt</div><div>{b2b_a}</div><div class='team-prob'>{p2}%</div></div></div>"
-                kal = f"<div class='market-box'><b style='color:#fb923c;'>Superbet NBA:</b> <select id='sel-{uid}' style='background:#1e293b;color:#fff;' onchange='sprawdzVB({uid})'>{opcje}</select> Kurs: <input type='number' id='kurs-{uid}' step='0.05' style='width:60px;background:#1e293b;color:#fff;' oninput='sprawdzVB({uid})'> <span id='wynik-{uid}'></span> <button class='btn-add' onclick='dodajZKalkulatora({uid}, \"{mecz_clean}\")'>+ Kupon</button></div>"
-                tab = f"<table class='comp-tbl'><tr><th>NBA PRO</th><th>{g_naz}</th><th>{a_naz}</th></tr><tr><td>Dom/Wyj</td><td>{sg['dom_zd']} / {sg['dom_st']}</td><td>{sa['wyj_zd']} / {sa['wyj_st']}</td></tr><tr><td>Handicap +4.5</td><td>{g_clean} +4.5: <b>{p_g_plus45}%</b></td><td>{a_clean} +4.5: <b>{p_a_plus45}%</b></td></tr><tr><td>Linia {linia_ou}</td><td>Over: <b>{p_over}%</b></td><td>Under: <b>{p_under}%</b></td></tr></table><div class='form-row'><div><div class='badges'>{kaf_g}</div></div><div><div class='badges'>{kaf_a}</div></div></div>"
-                bez = f"<div style='background:rgba(16,185,129,0.12);border:1px solid #10b981;border-radius:8px;padding:8px;margin-bottom:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;'><span><b style='color:#10b981;'>Bezpieczny typ:</b> {bezp_h[1]} ({bezp_h[0]}%) + {bezp_ou[1]} ({bezp_ou[0]}%)</span><button class='btn-add' onclick='dodajPakiet({top2_json})'>+ Kupon</button></div>"
-                sto = f"<div class='card-footer'><div class='add-group'><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 1\", {k1_v}, {p1})'>+ 1</button><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 2\", {k2_v}, {p2})'>+ 2</button><button class='btn-add sec' onclick='dodajDoKuponu(\"{mecz_clean}\", \"Over {linia_ou}\", 1.85, {p_over})'>+ Ov {linia_ou}</button></div><a href='https://superbet.pl' target='_blank' class='btn-superbet'>Superbet &nearr;</a></div>"
-                karty.append(f"<div class='card card-nba {'card-vb' if has_vb else ''}' data-sport='nba' data-search='{szukaj}' data-vb='{'1' if has_vb else '0'}' data-sklad='1' data-pewniak='{'1' if max(p1,p2)>=68 else '0'}'>{nag}{dru}{kal}{tab}{bez}{sto}</div>")
+                kal = f"<div class='market-box'><b style='color:#fb923c;'>Superbet NBA:</b> <select id='sel-{uid}' style='background:#1e293b;color:#fff;max-width:210px;' onchange='sprawdzVB({uid})'>{opcje}</select> Kurs: <input type='number' id='kurs-{uid}' step='0.05' style='width:60px;background:#1e293b;color:#fff;' oninput='sprawdzVB({uid})'> <span id='wynik-{uid}'></span> <button class='btn-add' onclick='dodajZKalkulatora({uid}, \"{mecz_clean}\")'>+ Kupon</button></div>"
+                tab = f"<table class='comp-tbl'><tr><th>NBA</th><th>{g_naz}</th><th>{a_naz}</th></tr><tr><td>Dom/Wyj</td><td>{sg['dom_zd']} / {sg['dom_st']}</td><td>{sa['wyj_zd']} / {sa['wyj_st']}</td></tr></table><div class='form-row'><div><div class='badges'>{kaf_g}</div></div><div><div class='badges'>{kaf_a}</div></div></div>"
+                sto = f"<div class='card-footer'><div class='add-group'><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 1: {g_clean}\", {k1 or 1.85}, {p1})'>+ 1</button><button class='btn-add' onclick='dodajDoKuponu(\"{mecz_clean}\", \"NBA 2: {a_clean}\", {k2 or 1.85}, {p2})'>+ 2</button></div><a href='https://superbet.pl' target='_blank' class='btn-superbet'>Superbet &nearr;</a></div>"
+
+                karty.append(f"<div class='card card-nba {'card-vb' if has_vb else ''}' data-sport='nba' data-search='{szukaj}' data-vb='{'1' if has_vb else '0'}' data-sklad='1' data-pewniak='{'1' if has_vb else '0'}'>{nag}{dru}{pelna_nba}{kal}{tab}{sto}</div>")
                 licznik += 1
         except Exception:
             pass
-    return "".join(karty), alerty_nba, licznik
+    return "".join(karty), alerty_nba, licznik, bezp_nba
