@@ -162,7 +162,7 @@ def pobierz_nhl(dzis_dt, historia_kursow):
             pass
     return "".join(karty), typy_nhl, licznik
     def pobierz_tenis(dzis_dt, historia_kursow):
-    karty, typy_tenis, licznik = [], [], 0
+        karty, typy_tenis, licznik = [], [], 0
     widziane = set()
 
     for cykl, base_t in TENIS_URLS:
