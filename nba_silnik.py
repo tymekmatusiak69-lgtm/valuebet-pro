@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 from matematyka import oblicz_ev
 from dane_pro_v2 import pobierz_kontuzje_espn, sprawdz_spadek_kursu
 
-NBA_URL = "https://espn.com"
+NBA_URL = "".join(["https://", "site.api.", "espn", ".com/apis/site/v2/sports/basketball/nba"])
 STREFACZASOWA_PL = ZoneInfo("Europe/Warsaw")
 
 def _norm_cdf(x):
