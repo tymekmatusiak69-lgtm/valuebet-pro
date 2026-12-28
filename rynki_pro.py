@@ -57,7 +57,7 @@ def pobierz_rynki_pro(xg_g, xg_a, st_g, st_a, sedzia=""):
     h_a_p15 = round(sum(p for (g, a), p in macierz.items() if (a - g) >= -1), 1)
     h_a_p25 = round(sum(p for (g, a), p in macierz.items() if (a - g) >= -2), 1)
 
-        p1x_ov15 = round(sum(p for (g, a), p in macierz.items() if g >= a and (g + a) >= 2), 1)
+    p1x_ov15 = round(sum(p for (g, a), p in macierz.items() if g >= a and (g + a) >= 2), 1)
     px2_ov15 = round(sum(p for (g, a), p in macierz.items() if a >= g and (g + a) >= 2), 1)
     p1x_un35 = round(sum(p for (g, a), p in macierz.items() if g >= a and (g + a) <= 3), 1)
     px2_un35 = round(sum(p for (g, a), p in macierz.items() if a >= g and (g + a) <= 3), 1)
