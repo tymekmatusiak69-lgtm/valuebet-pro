@@ -141,7 +141,7 @@ def uruchom():
     piec_kuponow = _zbuduj_5_kuponow(pilka_bezp, nba_bezp)
 
     html = generuj_pelny_html(dzis.strftime("%d.%m.%Y %H:%M"), analizy, piec_kuponow, nba_html, ile_nba)
-    wyslij_alerty_na_telefon(analizy + alerty_nba)
+    wyslij_alerty_na_telefon(analizy + alerty_nba, piec_kuponow)
 
     sciezka = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
     with open(sciezka, "w", encoding="utf-8") as f:
